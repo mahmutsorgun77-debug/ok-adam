@@ -22,7 +22,7 @@ Dört çağdan birinde bir devlet seçip Avrupa, Asya ve Ortadoğu'daki şehir k
 
 Ekran `www/oda.html` ve `www/js/oda.js`, kurallar `sunucu/oda.mjs` (süreler ve başlangıç parası `AYAR` içinde). `npm start` oda sunucusunu da açar; aynı Wi-Fi'daki telefonlar katılabilir. Odalar bellekte tutulur, sunucu kapanınca silinir.
 
-İnternette oda sunucusu ve genel sıra Cloudflare'de çalışır (`sunucu/worker.mjs`, ayar `wrangler.jsonc`). Cloudflare, GitHub'daki `main` dalına her gönderimde yeni sürümü kendisi yayınlar (`npx wrangler deploy`); o anda açık olan odalar kapanır, sıralama kalır. Adres değişirse `www/js/sunucu.js` içindeki `SUNUCU` da değişmeli. GitHub sayfasının adresi değişirse `sunucu/worker.mjs` içindeki `DIS` listesine eklenmeli.
+İnternette oda sunucusu ve genel sıra Cloudflare'de çalışır (`sunucu/worker.mjs`, ayar `wrangler.jsonc`). Oyunun adresi `https://ok-adam.pages.dev` (Pages projesi, çıktı klasörü `www`); `functions/` altındaki dosyalar odaları ve sırayı, panelde tanımlı `ODA_SUNUCU` servis bağlantısıyla `ok-adam` adlı Worker'a iletir. Cloudflare, GitHub'daki `main` dalına her gönderimde yeni sürümü kendisi yayınlar (`npx wrangler deploy`); o anda açık olan odalar kapanır, sıralama kalır. Adres değişirse `www/js/sunucu.js` içindeki `SUNUCU` da değişmeli. GitHub sayfasının adresi değişirse `sunucu/worker.mjs` içindeki `DIS` listesine eklenmeli.
 
 ## Görevler, rütbeler ve genel sıra
 

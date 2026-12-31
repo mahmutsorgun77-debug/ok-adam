@@ -22,6 +22,7 @@ export default {
       const v = await q.text(); if (v.length > 1000) return new Response(null, { status: 413, headers: baslik(q) }); let m; try { m = await coz(JSON.parse(v)); } catch { return new Response(null, { status: 400, headers: baslik(q) }); }
       const y = await env.SIRA.get(env.SIRA.idFromName('genel'), { locationHint: 'eeur' }).fetch('https://sira/', { method: 'POST', body: JSON.stringify({ m, ip: q.headers.get('cf-connecting-ip') }) }); return new Response(y.body, { status: y.status, headers: { ...baslik(q), 'content-type': 'application/json' } });
     }
+    if (u.hostname.endsWith('.workers.dev')) return Response.redirect('https://ok-adam.pages.dev' + u.pathname + u.search, 302); // oyunun asıl adresi
     return env.ASSETS.fetch(q);
   },
 };

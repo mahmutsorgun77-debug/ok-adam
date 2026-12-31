@@ -1,6 +1,6 @@
 // Arkadaş odası ve genel sıra sunucusunun adresi.
 /** Cloudflare'deki oyun (sunucu/worker.mjs). GitHub'daki sayfa ve telefon uygulaması buraya bağlanır. */
-export const SUNUCU = 'https://ok-adam.mahmut-sorgun77.workers.dev';
+export const SUNUCU = 'https://ok-adam.pages.dev';
 const ad = location.hostname, UYGULAMA = !!globalThis.Capacitor?.isNativePlatform?.();
 /** Sunucu, sayfanın açıldığı adreste mi: Cloudflare ya da ev ağındaki bilgisayar (npm start). */
 const AYNI = location.origin === SUNUCU || !UYGULAMA && /^(localhost|127\.|10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.)/.test(ad), kok = AYNI ? location.origin : SUNUCU;
