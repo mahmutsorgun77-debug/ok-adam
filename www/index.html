@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>Toprak Kapmaca: Ok Savaşı</title>
+<meta name="claude:search" content="Çöp adam okçularla oynanan Türkçe fetih oyunu. Oyuncu İlk Çağ, Orta Çağ, Yeni Çağ ya da günümüzden bir devlet seçer, Avrupa, Asya ve Ortadoğu haritasında şehirlerin kalelerine saldırır ve yayı parmağıyla çekip bırakarak ok atarak gelen askerleri vurur. Kaleler yarım saatte bir para getirir, parayla güçlendirilir ve kuşatma ile isyana karşı savunulur; oklar sınırlıdır. Günlük görevler, başarımlar, erden padişaha rütbeler ve okçu görünümleri vardır. Bayraklı harita, yandan savaş alanı; telefon ve tablette okçuluk, kale savunma ve strateji oyunu.">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#10304a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="ikon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="ikon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&display=swap">
+<link rel="stylesheet" href="stil.css">
+<link rel="stylesheet" href="savas.css">
+</head>
+<body>
+<div id="sahne" inert>
+<canvas id="harita" data-e="harita"></canvas>
+<header id="ust"><button id="menu" type="button" data-e="menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button><p id="ozet"></p><span class="cip" id="okC" role="img"></span><span class="cip" id="orduC" role="img"></span><span class="cip" id="paraC" role="img"></span></header>
+<div id="canli" role="status" hidden></div>
+<button id="kusatma" type="button" hidden><span></span><b></b></button>
+<div id="yakin"><button id="arti" type="button" data-e="yakinlas">+</button><button id="eksi" type="button" data-e="uzaklas">−</button><button id="evim" type="button" data-e="evim"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 22V3m0 1h12l-3 4 3 4H6"/></svg></button></div>
+<div id="lejant" aria-hidden="true"><span data-t="zayif"></span><i></i><span data-t="guclu"></span></div>
+<nav id="alt"><button id="liste2" type="button"><svg class="ik" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 21V8h3v3h3V8h4v3h3V8h3v13h-6v-5h-4v5z"/></svg><span data-t="kaleler"></span></button><button id="market" type="button"><svg class="ik" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9h14l-1.500 12h-11zM8.500 9V7a3.500 3.500 0 0 1 7 0v2"/></svg><span data-t="market"></span></button><button id="gorevB" type="button"><svg class="ik" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18l-6-3.500L6 21zM9 9.500l2 2 4-4"/></svg><span data-t="gorevler"></span><b class="sayac" hidden></b></button><button id="siraB" type="button"><svg class="ik" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4h10v5a5 5 0 0 1-10 0zM7 6H4c0 3 1 4.500 3.500 5M17 6h3c0 3-1 4.500-3.500 5M12 14v4M8 21h8M9.500 18h5v3h-5z"/></svg><span data-t="siralama2"></span></button></nav>
+<div id="ipucu" role="status"></div>
+<section id="panel" hidden></section>
+</div>
+
+<main id="oyun" hidden>
+<canvas id="savas" role="img" data-e="alanAd"></canvas>
+<header>
+<div class="gosterge"><span data-t="canin"></span><i><u id="canI"></u></i><b id="canS"></b></div>
+<div class="gosterge dus"><span id="dusmanAd"></span><i><u id="dusI"></u></i><b id="dusS"></b></div>
+<div class="tuslar"><span id="bolumS"></span><button id="okS" type="button"></button><button id="pes" type="button"></button><button id="molaD" type="button" data-e="mola"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14M16 5v14"/></svg></button></div>
+</header>
+<button id="kilicB" type="button" hidden></button>
+<div id="mola" hidden><h2 data-t="mola"></h2><p id="molaV" aria-live="polite"></p><button id="molaMarket" type="button" data-t="marketeGit"></button><button id="surdur" type="button" class="ana" data-t="surdur"></button></div>
+</main>
+
+<section class="ekran" id="giris">
+<canvas id="gosteri" aria-hidden="true"></canvas>
+<h1><span data-t="ad1">Toprak Kapmaca</span> <em data-t="ad2">Ok Savaşı</em></h1>
+<div class="anaMenu"><button type="button" id="rutbeB" class="rutbem" data-git="sira"></button><button type="button" class="ana" id="oyna"></button><div class="ikili"><button type="button" id="yeniOyun" data-t="yeni"></button><a class="dugmeA" id="odaBtn" href="oda.html" data-t="odaBtn" hidden></a></div><nav class="simgeler"><button type="button" data-git="gorev"><svg class="ik" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18l-6-3.500L6 21zM9 9.500l2 2 4-4"/></svg><span data-t="gorevler"></span><b class="sayac" hidden></b></button><button type="button" data-git="sira"><svg class="ik" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4h10v5a5 5 0 0 1-10 0zM7 6H4c0 3 1 4.500 3.500 5M17 6h3c0 3-1 4.500-3.500 5M12 14v4M8 21h8M9.500 18h5v3h-5z"/></svg><span data-t="siralama2"></span></button><button type="button" data-git="gorunum"><svg class="ik" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3c9 2 13 9 12 18M6 3l12 18M3 21L14 10M3 21v-4M3 21h4"/></svg><span data-t="gorunumB"></span></button><button type="button" data-git="kural"><svg class="ik" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9a3 3 0 1 1 4 3c-.8.400-1 1-1 2M12 17.500h.01"/><circle cx="12" cy="12" r="9.500"/></svg><span data-t="kuralKisa"></span></button><button type="button" data-git="ayar"><svg class="ik" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M18 7h2M4 17h2M11 17h9"/><circle cx="15.500" cy="7" r="2.500"/><circle cx="8.500" cy="17" r="2.500"/></svg><span data-t="ayarlar"></span></button></nav></div>
+</section>
+<section class="ekran duz" id="cag" hidden><header><button type="button" class="geri" data-git="giris" data-e="geri">‹</button><h2 data-t="cagSec"></h2></header><div id="caglar"></div></section>
+<section class="ekran duz" id="secim" hidden><header><button type="button" class="geri" data-git="cag" data-e="geri">‹</button><h2 data-t="ulkeSec"></h2><span class="cip" id="cagS"></span></header>
+<div class="arac"><input id="ara" type="search" autocomplete="off"><button type="button" id="sirala"></button></div><div class="kartlar" id="kartlar"></div><footer id="secili"></footer></section>
+<section class="ekran duz" id="gelistir" hidden><header><button type="button" class="geri" data-git="harita" data-e="geri">‹</button><h2 data-t="market"></h2><span class="cip" id="paraG"></span></header>
+<canvas id="ordu" aria-hidden="true"></canvas><p id="orduM" role="status"></p><button type="button" class="ana tamEn" id="savasaDon" data-t="savasaDon" hidden></button><div id="gruplar"></div></section>
+<section class="ekran duz" id="gorev" hidden><header><button type="button" class="geri" data-git="don" data-e="geri">‹</button><h2 data-t="gorevler"></h2><span class="cip paraE"></span></header><div class="icerik" id="gorevI"></div></section>
+<section class="ekran duz" id="sira" hidden><header><button type="button" class="geri" data-git="don" data-e="geri">‹</button><h2 data-t="siralama2"></h2></header><div class="icerik" id="siraI"></div></section>
+<section class="ekran duz" id="gorunum" hidden><header><button type="button" class="geri" data-git="don" data-e="geri">‹</button><h2 data-t="gorunumB"></h2><span class="cip paraE"></span></header><canvas id="ayna" aria-hidden="true"></canvas><p id="gorunumM" role="status"></p><div class="icerik" id="gorunumI"></div><button type="button" class="ana tamEn" id="gorunumAl" hidden></button></section>
+<section class="ekran duz" id="ayar" hidden><header><button type="button" class="geri" data-git="giris" data-e="geri">‹</button><h2 data-t="ayarlar"></h2></header><div class="satirlar">
+<div><span data-t="ses"></span><button type="button" role="switch" id="ayarSes" data-e="ses"></button></div><div><span data-t="titresim"></span><button type="button" role="switch" id="ayarTitre" data-e="titresim"></button></div>
+<div id="gizlilikS" hidden><span data-t="gizlilik"></span><button type="button" id="gizlilik" class="duz" data-t="ac"></button></div>
+<div><span data-t="dil"></span><div class="mod" role="group" data-e="dil"><button type="button" data-dil="tr" lang="tr">Türkçe</button><button type="button" data-dil="en" lang="en">English</button></div></div></div></section>
+<section class="ekran duz" id="kural" hidden><header><button type="button" class="geri" data-git="giris" data-e="geri">‹</button><h2 data-t="kurallar"></h2></header><ol class="kurallar" id="kuralListe"></ol></section>
+<script src="vendor/clipper.js"></script>
+<script type="module" src="js/ana.js"></script>
+</body>
+</html>

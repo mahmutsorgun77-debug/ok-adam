@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>Toprak Kapmaca: Ok Savaşı</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#10304a">
+<link rel="icon" href="ikon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="ikon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&display=swap">
+<link rel="stylesheet" href="stil.css">
+<link rel="stylesheet" href="savas.css">
+<link rel="stylesheet" href="oda.css">
+</head>
+<body>
+<div id="sahne" inert>
+<canvas id="harita" data-e="harita"></canvas>
+<header id="ust"><button id="cikis" type="button" data-e="odadanCik">‹</button><p id="ozet"></p><b id="saat" role="timer"></b><span class="cip" id="okC" role="img"></span><span class="cip" id="paraC" role="img"></span></header>
+<div id="serit"></div>
+<div id="canli" role="status" hidden></div>
+<div id="yakin"><button id="arti" type="button" data-e="yakinlas">+</button><button id="eksi" type="button" data-e="uzaklas">−</button><button id="evim" type="button" data-e="evim"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 22V3m0 1h12l-3 4 3 4H6"/></svg></button></div>
+<nav id="alt"><button id="siraBtn" type="button" data-t="siralama"></button><button id="market" type="button" data-t="market"></button></nav>
+<section id="panel" hidden></section>
+</div>
+
+<main id="oyun" hidden>
+<canvas id="savas" role="img" data-e="alanAd"></canvas>
+<header>
+<div class="gosterge"><span data-t="canin"></span><i><u id="canI"></u></i><b id="canS"></b></div>
+<div class="gosterge dus"><span id="dusmanAd"></span><i><u id="dusI"></u></i><b id="dusS"></b></div>
+<div class="tuslar"><span id="bolumS"></span><button id="okS" type="button"></button><button id="pes" type="button"></button><button id="molaD" type="button" data-e="mola"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14M16 5v14"/></svg></button></div>
+</header>
+<button id="kilicB" type="button" hidden></button>
+<div id="mola" hidden><h2 data-t="mola"></h2><p id="molaV" aria-live="polite"></p><button id="molaMarket" type="button" data-t="marketeGit"></button><button id="surdur" type="button" class="ana" data-t="surdur"></button></div>
+</main>
+
+<section class="ekran duz" id="katil"><header><a class="geri" href="./" data-e="geri">‹</a><h2 data-t="odaBtn"></h2></header>
+<div class="satirlar"><div class="tek"><label for="takma" data-t="takmaAd"></label><input id="takma" type="text" maxlength="16" autocomplete="nickname"></div>
+<div class="tek" id="kurKutu"><span data-t="odaKurB"></span><p data-t="odaKurM"></p><button type="button" class="ana" id="kur" data-t="odaKur"></button></div>
+<div class="tek"><label for="kod" data-t="odaKatilB"></label><input id="kod" type="text" maxlength="5" autocapitalize="characters" autocomplete="off" spellcheck="false"><button type="button" class="ana" id="gir" data-t="odaKatil"></button></div></div></section>
+
+<section class="ekran duz" id="bekle" hidden><header><button type="button" class="geri" id="bekleCik" data-e="odadanCik">‹</button><h2 data-t="odaBtn"></h2></header>
+<div class="satirlar"><div class="tek"><span data-t="odaKodu"></span><b id="kodYaz"></b><div id="davetKutu"><input id="davet" type="text" readonly data-e="davet"><button type="button" id="kopya" data-t="davetKopya"></button></div><p id="davetM"></p></div>
+<div class="tek"><span id="kisi"></span><ul id="oyuncular"></ul></div>
+<div class="tek"><label for="odaCag" data-t="cagSec"></label><select id="odaCag"></select><p data-t="odaKural"></p></div></div>
+<button type="button" class="ana" id="baslat" data-t="odaBasla"></button><p id="bekleM"></p></section>
+<section class="ekran duz" id="gelistir" hidden><header><button type="button" class="geri" id="marketGeri" data-e="geri">‹</button><h2 data-t="market"></h2><span class="cip" id="paraG"></span></header><p id="orduM" role="status"></p><div id="gruplar"></div></section>
+<div id="ipucu" role="status"></div>
+<script src="vendor/clipper.js"></script>
+<script type="module" src="js/oda.js"></script>
+</body>
+</html>

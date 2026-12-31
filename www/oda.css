@@ -1,0 +1,14 @@
+a.geri{display:grid;place-items:center;min-height:44px;border-radius:12px;font-weight:700;text-decoration:none}
+#cikis{flex:none;width:44px;padding:0 0 4px;font-size:32px;line-height:1;background:none;color:#fff}#saat{font-variant-numeric:tabular-nums;white-space:nowrap}
+input[type=text],select{width:100%;min-height:50px;border:2px solid var(--murekkep);border-radius:12px;padding:4px 14px;font:inherit;font-size:18px;background:#fff;color:inherit}
+#kod{text-transform:uppercase;letter-spacing:.2em;font-weight:700}#davet{font-size:15px;user-select:text;-webkit-user-select:text}#davetKutu{display:grid;gap:10px}#davetKutu[hidden]{display:none}.tek button{min-height:52px}
+#kurKutu[hidden]{display:none}#kodYaz{font-size:44px;line-height:1;letter-spacing:.14em;color:var(--al);user-select:text;-webkit-user-select:text}
+#oyuncular{list-style:none;margin:0;padding:0;display:grid;gap:8px}#oyuncular li{display:flex;align-items:center;gap:10px;font-size:18px}#oyuncular small{margin-inline-start:auto;font-size:14px;font-weight:500;color:var(--soluk)}
+.nokta{flex:none;width:16px;height:16px;border-radius:50%;border:2px solid var(--murekkep);background:var(--r)}
+#baslat{min-height:60px;font-size:22px;flex:none}#baslat[hidden]{display:none}#baslat:disabled{opacity:.45;cursor:default}#bekleM{text-align:center;color:var(--soluk)}#ipucu{z-index:9}
+#serit{position:fixed;left:0;right:0;top:calc(56px + var(--ust));display:flex;gap:6px;overflow-x:auto;padding:8px 10px;scrollbar-width:none;touch-action:pan-x}
+#serit button{flex:none;display:flex;align-items:center;gap:6px;min-height:44px;padding:4px 10px;background:#fff;box-shadow:0 3px 0 #0b5e78;text-align:start;line-height:1.1}
+#serit small{display:block;font-size:13px;font-weight:500;color:var(--soluk);white-space:nowrap}#serit .sirada{background:var(--sari)}#serit .sirada small{color:var(--murekkep)}#serit .yok{opacity:.55}#serit .benim{outline:3px solid var(--murekkep);outline-offset:-3px}
+.no{flex:none;display:grid;place-items:center;min-width:26px;height:26px;border-radius:13px;background:var(--sari);font-size:15px;line-height:1}
+.siralama{margin:0;padding:0;list-style:none;display:grid;gap:8px}.siralama li{display:flex;align-items:center;gap:10px;font-weight:700}.siralama div{flex:1;line-height:1.25}.siralama small{display:block;font-size:14px;font-weight:500;color:var(--soluk)}
+#sahne #canli{top:calc(124px + var(--ust));max-width:calc(100% - 24px);white-space:normal}#yakin{top:calc(128px + var(--ust))}
