@@ -27,7 +27,7 @@ const sirali = () => [...d.oyuncular].sort((a, b) => (a.elendi || a.gitti) - (b.
 
 function ipucu(m, ms = 3600) { const e = $('ipucu'); e.textContent = m; e.classList.add('acik'); clearTimeout(ipucuZ); ipucuZ = setTimeout(() => e.classList.remove('acik'), ms); }
 function haber(m, ms = 6000) { const e = $('canli'); e.textContent = m; e.hidden = false; clearTimeout(haberZ); haberZ = setTimeout(() => { e.hidden = true; }, ms); }
-function goster(ad) { for (const e of ['katil', 'bekle']) $(e).hidden = e !== ad; $('sahne').inert = ad !== 'harita' || !!ekran || !$('gelistir').hidden; }
+function goster(ad) { for (const e of ['katil', 'bekle']) $(e).hidden = e !== ad; const kapali = ad !== 'harita' || !!ekran || !$('gelistir').hidden; $('sahne').inert = kapali; harita?.uyut(kapali); }
 function panel(html, tikla) {
   const p = $('panel'); p.innerHTML = html ?? ''; p.hidden = !html; p.scrollTop = 0; $('alt').hidden = !!html || d?.asama !== 'oyun'; if (harita) harita.bosluk = html && innerWidth < 760 ? p.offsetHeight : 0; if (html) $('canli').hidden = true;
   p.onclick = e => { const b = e.target.closest('button'); if (b) tikla?.(b.dataset); };
@@ -126,9 +126,9 @@ const savasAyar = (p, ok) => ({ zorluk: p.z, dalga: p.dalga, komutan: p.komutan,
 /* ---- Savaş: kalenin askerlerine karşı, yalnızca saldıranın ekranında ---- */
 function savasAc(m) {
   if (ekran && savasNo === m.id) return; savasKapat(); kapat(); const k = dunya.kale.get(m.k), u = k.sahip, p = m.p, pes = $('pes'); let sil; savasNo = m.id;
-  $('oyun').hidden = false; $('mola').hidden = true; $('dusmanAd').textContent = kAd(k); pes.className = ''; pes.textContent = t('cekil'); bayrakTuvali(u.k, 80); bayrakTuvali(dunya.ben.k, 80);
+  $('oyun').hidden = false; $('mola').hidden = true; $('dusmanAd').textContent = kAd(k); pes.className = ''; pes.textContent = t('cekil'); bayrakTuvali(u.k, 300); bayrakTuvali(dunya.ben.k, 300);
   const bitir = z => { clearTimeout(sil); const s = ekran.motor; olay('savas'); olay('vurulan', s.vurulan); olay('kafa', s.kafa); savasGuc = p.guc; yolla({ t: 'sonuc', id: m.id, kazandi: z, vurulan: s.vurulan, atilan: s.atilan }); savasKapat(); $('gelistir').hidden = true; goster('harita'); };
-  ekran = new SavasEkrani($('savas'), { iklim: iklim(k.cc, k.enlem), bayrak: i => bayrakTuvali(i ? u.k : dunya.ben.k, 80), ayar: savasAyar(p, m.ok), bitti: o => bitir(o.durum === 'kazandi'), degisti: gosterge(p.dalga.length) }); goster('harita');
+  ekran = new SavasEkrani($('savas'), { iklim: iklim(k.cc, k.enlem), bayrak: i => bayrakTuvali(i ? u.k : dunya.ben.k, 300), ayar: savasAyar(p, m.ok), bitti: o => bitir(o.durum === 'kazandi'), degisti: gosterge(p.dalga.length) }); goster('harita');
   pes.onclick = () => { if (pes.className) return bitir(false); pes.className = 'emin'; pes.textContent = t('emin'); sil = setTimeout(() => { pes.className = ''; pes.textContent = t('cekil'); }, 3000); };
 }
 function savasKapat() { if (!ekran) return; ekran.kapat(); ekran = null; savasNo = null; $('oyun').hidden = true; }

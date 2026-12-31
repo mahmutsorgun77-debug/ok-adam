@@ -27,7 +27,8 @@ function dunyaKur(cag) { const d = new Dunya(veri, cag); for (const u of d.ulke.
 function dunyaAc(d, k) { dunya = harita.dunya = d; ben = harita.ben = k; dunya.ben = k ? dunya.ulke.get(k) : null; harita.hedef = harita.risk = harita.tk = null; harita.iste(); }
 /** durum.alinan: satın alınıp henüz harcanmamış para; önce kazanılan para harcanır. */
 function kaydet() { if (!ben) return; if (durum.alinan) durum.alinan = Math.min(durum.alinan, durum.para); try { localStorage.setItem(ANAHTAR, JSON.stringify({ cag: dunya.cag, ben, durum, savas: savas?.id ?? null, odeme, tik: dunya.tikSayisi, kusatma: dunya.sonKusatma, isyan: dunya.sonIsyan, savaslar: dunya.kaydetSavas(), kale: dunya.kaydet() })); localStorage.setItem(ANAHTAR + '-ok', durum.ok); } catch {} }
-function okYaz(n) { durum.ok = n; try { localStorage.setItem(ANAHTAR + '-ok', n); } catch {} } // savaşta her atışta yalnızca ok sayısı yazılır
+let okZ;
+function okYaz(n) { durum.ok = n; okZ ??= setTimeout(() => { okZ = null; try { localStorage.setItem(ANAHTAR + '-ok', durum.ok); } catch {} }, 1500); } // savaşta her atışta yalnızca ok sayısı yazılır
 /** Oku da parası da bitene birkaç ok verir ki oyun kilitlenmesin. */
 function destek() { if (!ben || durum.ok >= OK_DESTEK || durum.para >= OK_PAKET[0].fiyat) return false; durum.ok = OK_DESTEK; kaydet(); return true; }
 /** Vakti gelen gelirleri öder; oyun kapalıyken geçen süre de sayılır. */
@@ -39,7 +40,7 @@ const kalanDk = () => Math.max(1, Math.ceil((odeme - Date.now()) / 60000));
 /** Her saniye: gelir vakti denetlenir; haritadayken belli aralıkla garnizonlar büyür, devletler savaşır. */
 let gecen = 0, sonDk = 0;
 function saniye() {
-  sayacYaz();
+  if (!ekran) sayacYaz();
   if (!ben || document.hidden) return; gelirAl(); if (kalanDk() !== sonDk) { sonDk = kalanDk(); ozet(); }
   if (ekran || harita.hedef || harita.risk || savas || $('sahne').inert) return; if (++gecen >= TIK) { gecen = 0; for (const o of dunya.tik()) olayGoster(o); harita.iste(); ozet(); kaydet(); } kusatmaYaz();
 }
@@ -64,8 +65,8 @@ let donus = 'giris'; // yan ekranlardan geri dönülecek yer
 function git(ad) { // ad: ekran adı ya da 'harita'
   if (ekran) return savasMarketi(ad === 'gelistir'); $('savasaDon').hidden = true;
   if (ad === 'don') ad = donus; else if (YAN.includes(ad)) donus = EKRAN.find(e => !$(e).hidden && !YAN.includes(e)) ?? 'harita';
-  for (const e of EKRAN) $(e).hidden = e !== ad; $('sahne').inert = ad !== 'harita'; $('oyna').textContent = t(ben ? 'devam' : 'oyna'); $('yeniOyun').hidden = !ben;
-  if (ad === 'giris') gosteri ??= new SavasEkrani($('gosteri'), { gosteri: true, iklim: 'col', ayar: { zorluk: 3, dalga: [40], asker: 3, gelisim: { benCan: 25, askerCan: 25 } }, bayrak: i => bayrakTuvali(i ? 'GR' : 'TR', 80) }); else { gosteri?.kapat(); gosteri = null; }
+  for (const e of EKRAN) $(e).hidden = e !== ad; $('sahne').inert = ad !== 'harita'; harita.uyut(ad !== 'harita'); $('oyna').textContent = t(ben ? 'devam' : 'oyna'); $('yeniOyun').hidden = !ben;
+  if (ad === 'giris') gosteri ??= new SavasEkrani($('gosteri'), { gosteri: true, iklim: 'col', ayar: { zorluk: 3, dalga: [40], asker: 3, gelisim: { benCan: 25, askerCan: 25 } }, bayrak: i => bayrakTuvali(i ? 'GR' : 'TR', 300) }); else { gosteri?.kapat(); gosteri = null; }
   if (ad === 'giris') $('rutbeB').innerHTML = rutbeKart(); if (ad === 'gorev') gorevCiz(); if (ad === 'sira') siraAc(); if (ad === 'gorunum') gorunumAc(); sayacYaz(true);
   if (ad === 'cag') cagCiz(); if (ad === 'secim') secimAc(); if (ad === 'gelistir') gelistirCiz(); if (ad !== 'harita') $(ad).scrollTop = 0; else { const d = destek(); ozet(); if (savas) durum.kayip ? kayipAc() : kalePanel(savas, true); else if (d) setTimeout(() => ipucu(t('destek', OK_DESTEK), 5000), 50); }
 }
@@ -167,13 +168,13 @@ const ayarla2 = (p, ok) => ({ zorluk: p.z, dalga: p.dalga, komutan: p.komutan, s
 /* ---- Savaş ---- */
 /** ek: önceki denemede savaş sırasında alınan oklar; kaleye götürülebilecek oka eklenir. */
 function savasBaslat(k, p, ok, kay, ek = 0) {
-  const u = p.savunma?.kim ?? k.sahip, e = $('oyun'), pes = $('pes'); let okBas = durum.ok; olcum++; panel(null); $('alt').hidden = true; e.hidden = false; $('sahne').inert = true; $('mola').hidden = true;
+  const u = p.savunma?.kim ?? k.sahip, e = $('oyun'), pes = $('pes'); let okBas = durum.ok; olcum++; panel(null); $('alt').hidden = true; e.hidden = false; $('sahne').inert = true; $('mola').hidden = true; harita.uyut(true);
   $('dusmanAd').textContent = p.savunma?.isyan ? t('isyancilar') : p.savunma ? ulkeAdi(u) : kAd(k); pes.className = ''; pes.textContent = t('cekil'); let sil; savas = k; kaydet();
-  const bitir = z => { clearTimeout(sil); const v = ekran.motor.vurulan; olay('savas'); olay('vurulan', v); olay('kafa', ekran.motor.kafa); ekran.kapat(); ekran = null; e.hidden = true; $('sahne').inert = false; if (z) { durum.tekrar = null; sonuc(k, p, kay, true, v); } else { durum.kayip = { v, okBas, ek }; kaydet(); kayipPanel(k, p, kay); } };
-  bayrakTuvali(u.k, 80); bayrakTuvali(ben, 80);
+  const bitir = z => { clearTimeout(sil); const v = ekran.motor.vurulan; olay('savas'); olay('vurulan', v); olay('kafa', ekran.motor.kafa); ekran.kapat(); ekran = null; e.hidden = true; $('sahne').inert = false; harita.uyut(false); if (z) { durum.tekrar = null; sonuc(k, p, kay, true, v); } else { durum.kayip = { v, okBas, ek }; kaydet(); kayipPanel(k, p, kay); } };
+  bayrakTuvali(u.k, 300); bayrakTuvali(ben, 300);
   okEkle = n => { okBas += n; ek += n; durum.ok += n; ekran.motor.okEkle(n); };
   ekran = new SavasEkrani($('savas'), {
-    iklim: iklim(k.cc, k.enlem), bayrak: i => bayrakTuvali(i ? u.k : ben, 80), ilk: durum.savas === 0, ayar: ayarla2(p, ok), atildi: n => okYaz(okBas - ok + n), bitti: o => bitir(o.durum === 'kazandi'),
+    iklim: iklim(k.cc, k.enlem), bayrak: i => bayrakTuvali(i ? u.k : ben, 300), ilk: durum.savas === 0, ayar: ayarla2(p, ok), atildi: n => okYaz(okBas - ok + n), bitti: o => bitir(o.durum === 'kazandi'),
     degisti: gosterge(p.dalga.length),
   });
   pes.onclick = () => { if (pes.className) return bitir(false); pes.className = 'emin'; pes.textContent = t('emin'); sil = setTimeout(() => { pes.className = ''; pes.textContent = t('cekil'); }, 3000); };

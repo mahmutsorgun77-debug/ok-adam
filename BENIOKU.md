@@ -12,7 +12,7 @@ Dört çağdan birinde bir devlet seçip Avrupa, Asya ve Ortadoğu'daki şehir k
 | `npx cap sync` | `www/` değişince Android ve iOS projelerine aktarır |
 
 - Garnizon, zorluk, ok hakkı, gelir, ödül ve geliştirme sayıları: `www/js/kurallar.js`
-- Savaş kuralları: `www/js/savas-motor.js`, ekranı: `www/js/savas.js`, çizimler: `www/js/cizim.js`
+- Savaş kuralları: `www/js/savas-motor.js`, ekranı: `www/js/savas.js`, çizimler: `www/js/cizim.js`, savaşta kullanılan hazır resimler: `www/js/figur.js`
 - Çağlar, devletler, güçleri ve sancakları: `www/js/cag.js`; garnizonların büyümesi ve devletlerin savaşı: `www/js/dunya.js`
 - Şehirler, kalelerin yeri ve dakikalık parası: `tools/sehirler.mjs` (değişince `npm run harita`)
 - Metinler: `www/js/dil.js`

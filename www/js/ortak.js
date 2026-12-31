@@ -18,7 +18,7 @@ export function gosterge(bolum) {
   let son = '', okSon = null, kSon = '';
   return o => {
     const h = `${Math.ceil(o.ben.can)}|${o.ben.tam}|${o.toplam}|${o.b}|${o.kalanOk}|${o.kilicli}|${o.cagrilir}`; if (h === son) return; son = h;
-    $('canI').style.width = o.ben.can / o.ben.tam * 100 + '%'; $('canS').textContent = Math.ceil(o.ben.can); $('dusI').style.width = o.toplam / o.adet * 100 + '%'; $('dusS').textContent = o.toplam; $('bolumS').textContent = bolum > 1 ? `${t('bolum')} ${o.b + 1}/${bolum}` : '';
+    $('canI').style.transform = `scaleX(${o.ben.can / o.ben.tam})`; $('canS').textContent = Math.ceil(o.ben.can); $('dusI').style.transform = `scaleX(${Math.min(1, o.toplam / o.adet)})`; $('dusS').textContent = o.toplam; $('bolumS').textContent = bolum > 1 ? `${t('bolum')} ${o.b + 1}/${bolum}` : '';
     if (okSon !== o.kalanOk) { okSon = o.kalanOk; $('okS').innerHTML = OK + okSon; $('okS').setAttribute('aria-label', `${t('molaOk', okSon)}. ${t('okAl')}`); $('okS').classList.toggle('az', okSon < 10); }
     const k = $('kilicB'), y = `${o.kilicli}|${o.cagrilir}`; if (y !== kSon) { kSon = y; k.hidden = !o.kilicli; k.disabled = !o.cagrilir; k.innerHTML = `${KILIC}<span>${t(o.cagrildi ? 'cagrildi' : 'cagir')}${o.kilicli > 1 ? ' ×' + o.kilicli : ''}</span>`; }
   };

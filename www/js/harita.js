@@ -46,7 +46,9 @@ export class Harita {
     k.x = Math.min(Math.max(k.x, DUNYA.x0 + yw * .6), DUNYA.x1 - yw * .6);
     k.y = Math.min(Math.max(k.y, DUNYA.y0 + yh * .5), DUNYA.y1 - yh * .3);
   }
-  iste() { if (!this.bekler) { this.bekler = true; requestAnimationFrame(() => { this.bekler = false; this.ciz(); }); } }
+  /** Harita görünmezken (savaş, market, menü) hiç çizilmez; açılınca bir kez tazelenir. */
+  uyut(v) { if (!!this.uyku === v) return; this.uyku = v; this.tuval.style.visibility = v ? 'hidden' : ''; if (!v) this.iste(); }
+  iste() { if (!this.uyku && !this.bekler) { this.bekler = true; requestAnimationFrame(() => { this.bekler = false; if (!this.uyku) this.ciz(); }); } }
   dunyaya(x, y) { return { x: (x - this.w / 2) / this.kam.o + this.kam.x, y: (y - this.h / 2) / this.kam.o + this.kam.y }; }
   yakinlas(c, x = this.w / 2, y = this.h / 2) { const a = this.dunyaya(x, y); this.kam.o *= c; this.kistir(); const b = this.dunyaya(x, y); this.kam.x += a.x - b.x; this.kam.y += a.y - b.y; this.kistir(); this.iste(); }
   /** Kutuyu panelin üstünde kalan alana sığdırır. */
