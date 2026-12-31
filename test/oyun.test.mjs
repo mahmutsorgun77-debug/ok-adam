@@ -67,3 +67,24 @@ test('uygulamada reklam ve satın alma (eklentilerin taklidiyle)', async () => {
     teslimEt(islem); assert.deepEqual([para, biten], [0, 0], 'oyun açılmadan alım kapatılmaz'); acik = true; m.bekleyenTeslim(); assert.deepEqual([para, biten], [500, 1]); teslimEt(islem); assert.deepEqual([para, biten], [500, 2], 'aynı alım iki kez para vermez');
   } finally { delete globalThis.Capacitor; }
 });
+test('uğruna savaşılan iki kaleye de savaş bitene kadar saldırılamaz', () => {
+  const d = dunya('bugun', 'TR'), ilk = d.hedefler(), k = ilk.find(x => x.komsu.some(n => n.k.sahip !== x.sahip && n.k.sahip !== d.ben)), s = k.komsu.map(n => n.k).find(x => x.sahip !== k.sahip && x.sahip !== d.ben);
+  d.baslat([s, k]); assert.ok(d.mesgul(k) && d.mesgul(s)); assert.ok(!d.ulasir(k)); assert.ok(!d.ulasir(s)); assert.ok(d.ulasir(ilk.find(x => x !== k && x !== s && !d.saldiriyor(x.sahip)))); d.savaslar = []; assert.ok(d.ulasir(k));
+});
+test('ölen okçu geri gelmez, savaşta alınan okçu boş yere geçer', () => {
+  const s = new Savas({ zorluk: 2, dalga: [5, 5], asker: 3, rnd: rasgele(9) }), o = s.dost[1]; s.yarala(o, 1e9, o.x, o.y, false); assert.equal(s.dusen, 1); s.yarala(o, 1e9, o.x, o.y, false); assert.equal(s.dusen, 1); s.bolumBasla(); assert.ok(o.olu); assert.equal(s.dost.filter(d => d.adet && !d.olu).length, 2);
+  s.okcuEkle(); assert.equal(s.dost.filter(d => d.adet && !d.olu).length, 3); assert.equal(s.dost.at(-1).x, o.x); const k = new Savas({ zorluk: 2, asker: 24, rnd: rasgele(9) }); for (const d of k.dost.slice(1)) k.yarala(d, 1e9, 0, 0, false); assert.equal(k.dusen, 24);
+  assert.equal(K.yenilgideOlen(4, () => 0), 4); assert.equal(K.yenilgideOlen(4, () => .99), 0);
+});
+test('odada savaşan iki kale kilitlenir, okçu alınır ve ölür', async () => {
+  const { Odalar, hazirla, AYAR } = await import('../sunucu/oda.mjs'); hazirla(veri); const d = dunya(), l = [...d.ulke.values()].filter(u => u.kaleler.size > 2); let sec;
+  for (const A of l) for (const k of d.kale.values()) { if (sec || !d.ulasir(k, A)) continue; const kay = d.kaybedilecek(k, A), C = l.find(c => c !== A && c !== k.sahip && d.ulasir(k, c) && d.ulasir(kay, c)); if (C && l.includes(k.sahip)) sec = { u: [A, k.sahip, C], k, kay }; } assert.ok(sec);
+  const odalar = new Odalar(), kisi = () => { const gelen = [], b = odalar.bagla({ gonder: m => gelen.push(m), kapat() {} }); return { yolla: b.mesaj, son: t => gelen.findLast(m => m.t === t) }; }, p = [kisi(), kisi(), kisi()], [a, , c] = p;
+  a.yolla({ t: 'kur', ad: 'A' }); const { kod } = a.son('giris'); p[1].yolla({ t: 'katil', ad: 'B', kod }); c.yolla({ t: 'katil', ad: 'C', kod }); a.yolla({ t: 'basla' });
+  for (let i = 0; i < 3; i++) { const n = p.findIndex(x => x.son('giris').id === a.son('durum').siradaki); p[n].yolla({ t: 'sec', k: sec.u[n].k }); } assert.equal(a.son('durum').asama, 'oyun');
+  const oda = odalar.m.get(kod), o = oda.oyuncular.get(a.son('giris').id); o.para = 1100; o.asker = 2; a.yolla({ t: 'al', ne: 'okcu' }); assert.deepEqual([o.asker, o.para], [3, 600]);
+  a.yolla({ t: 'saldir', k: sec.k.id }); const s = a.son('savas'); assert.equal(s.kay, sec.kay.id); assert.deepEqual(c.son('dunya').savas[0], [sec.kay.id, sec.k.id, 0]);
+  for (const k of [sec.k, sec.kay]) { c.yolla({ t: 'saldir', k: k.id }); assert.equal(c.son('hata').m, 'kilitli'); assert.equal(c.son('savas'), undefined); }
+  a.yolla({ t: 'sonuc', id: s.id, kazandi: false, vurulan: 2, atilan: 5, dusen: 1 }); const b = a.son('savasBitti'); assert.equal(b.giden, sec.kay.id); assert.ok(b.dusen >= 1 && o.asker === 3 - b.dusen); assert.equal(oda.dunya.kilit.size, 0);
+  c.yolla({ t: 'saldir', k: sec.k.id }); assert.equal(c.son('savas').k, sec.k.id); AYAR.bosDk = 0; for (const x of p) x.yolla({ t: 'cik' });
+});

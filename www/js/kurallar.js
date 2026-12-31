@@ -64,6 +64,10 @@ export const OK_DESTEK = 20; // oku da parası da bitene verilen ok
 export const DUZEY_SINIRI = 25;
 /** Satın alınan kılıçlı asker: kalıcıdır, her bölümde bir kez çağrılır. Canı ve vuruşu okçu geliştirmeleriyle artar. */
 export const KILICLI_FIYAT = 1000, KILICLI_SINIRI = 5, KILICLI_CAN = 3, KILICLI_GUC = 5;
+/** Satın alınan okçu, ülke bitirince gelen okçuyla aynıdır. Savaşta ölen geri gelmez; savaş kaybedilirse sağ kalanların her biri bu olasılıkla ölür. */
+export const OKCU_FIYAT = 500, OKCU_SINIRI = 12, YENILGI_OLUM = .5;
+export const OKCU_YARA = 3; // okçuya gelen okun hasar çarpanı: 1 iken savaşta hiç ölmüyorlardı
+export const yenilgideOlen = (n, rnd = Math.random) => { let o = 0; for (let i = 0; i < n; i++) if (rnd() < YENILGI_OLUM) o++; return o; };
 /** Geliştirmeler: ilk değer, düzey başına çarpan, ilk fiyat. */
 export const GELISIM = {
   benGuc: { ilk: 13, kat: 1.18, fiyat: 150 }, benCan: { ilk: 100, kat: 1.17, fiyat: 150 },

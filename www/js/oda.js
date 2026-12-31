@@ -77,7 +77,7 @@ function dunyaKur() {
   dunya = new Dunya(veri, d.cag); for (const u of dunya.ulke.values()) if (u.bayrak) bayrakEkle(u.k, u.bayrak); kurulu = d.oyunNo; asama = null; harita ??= new Harita($('harita'), dunya, coz(veri.notr), { dokun });
   Object.assign(harita, { dunya, ben: null, hedef: null, risk: null, tk: null }); if (bekleyen) { dunyaYaz(bekleyen); bekleyen = null; } harita.ucur({ x0: -10e4, x1: 60e4, y0: -60e4, y1: -20e4 }, 1); harita.boyut();
 }
-function dunyaYaz(m) { dunya.yukle(m.kale); dunya.savaslar = m.savas.map(([a, b]) => { const k = dunya.kale.get(a), h = dunya.kale.get(b); return { k, d: h }; }); harita.iste(); ust(); tazele(); }
+function dunyaYaz(m) { dunya.yukle(m.kale); dunya.savaslar = m.savas.map(([a, b, serbest]) => ({ k: dunya.kale.get(a), d: dunya.kale.get(b), serbest })); harita.iste(); ust(); tazele(); }
 function tazele() { if (acikKale && !$('panel').hidden && !ekran) kalePanel(acikKale, true); }
 function bekleCiz() {
   const kurucu = d.kurucu === ben; $('kodYaz').textContent = d.kod; $('davetM').textContent = t(EV_AGI ? 'davetM' : 'davetKod');
@@ -114,9 +114,9 @@ function kalePanel(k, taze) {
     const f = askerFiyat(k.asker), dolu = k.asker + EK_ASKER > GARNIZON_SINIRI, g = dunya.benimGuc(k);
     panel(`<h2>${kAd(k)}${bas}</h2><div class="bilgiler">${kutucuk(t('kaleGucu'), g, gucRengi(100 - g, 46))}${kutucuk(t('garnizon'), Math.round(k.asker))}${kutucuk(t('gelir'), `${PARA} ${t('odaGelir', kaleGeliri(k.para, k.asker))}`)}</div><div class="dugmeler">${kap}${oynar ? `<button type="button" class="${!dolu && cuzdan.para >= f ? 'ana' : ''} ekle" data-ekle ${dolu ? 'disabled' : ''}>${dolu ? t('garnizonDolu') : `${t('askerEkle', EK_ASKER)} ${PARA}${sayi(f)}`}</button>` : ''}</div>`, x => 'ekle' in x ? yolla({ t: 'al', ne: 'garnizon', k: k.id }) : kapat());
   } else {
-    const p = dunya.plan(k, cuzdan?.asker ?? 0), acik = oynar && dunya.ulasir(k), ok = Math.min(cuzdan?.ok ?? 0, p.hak), kay = acik ? dunya.kaybedilecek(k) : null, mesgul = dunya.savaslar.some(s => s.d === k); if (acik) { harita.hedef = k.r; harita.risk = kay?.r ?? null; }
+    const p = dunya.plan(k, cuzdan?.asker ?? 0), acik = oynar && dunya.ulasir(k), ok = Math.min(cuzdan?.ok ?? 0, p.hak), kay = acik ? dunya.kaybedilecek(k) : null, kayMesgul = !!kay && dunya.mesgul(kay); if (acik) { harita.hedef = k.r; harita.risk = kay?.r ?? null; }
     panel(`<h2>${kAd(k)}${bas}</h2><p>${t('sahibi', `<b>${o ? esc(o.ad) + ' · ' : ''}${ulkeAdi(u)}</b>`, u.kaleler.size, sayi(u.asker))}</p><div class="bilgiler">${kutucuk(t('kaleGucu'), p.guc, gucRengi(p.guc, 46))}${acik ? kutucuk(t('zorlukA'), t('olcuyor'), null, 'zorV') : ''}${kutucuk(t('gelen'), p.asker)}${kutucuk(t('gelir'), `${PARA} ${t('odaGelir', k.para * 3)}`)}</div>
-      ${acik ? `<div class="odul"><span>${t('odul')}</span><b>${PARA}${sayi(p.odul)}</b></div><p>${mesgul ? t('odaHata').kilitli : t(cuzdan.ok < p.hak ? 'okEksik' : 'okHak', p.hak, cuzdan.ok)} ${kay ? t('kaybedersen', kAd(kay)) : t('kaybetmez')}</p>` : `<p>${dunya.ben && dunya.saldiriyor(u) ? t('sanaSaldiriyor', ulkeAdi(u)) : t('uzak')}</p>`}<div class="dugmeler">${kap}${acik && ok && !mesgul ? `<button type="button" class="ana" data-gir>${t('saldir')}</button>` : ''}</div>`, x => { if ('gir' in x) yolla({ t: 'saldir', k: k.id }); else kapat(); });
+      ${acik ? `<div class="odul"><span>${t('odul')}</span><b>${PARA}${sayi(p.odul)}</b></div><p${kayMesgul ? ' class="uyari"' : ''}>${kayMesgul ? t('odaHata').kayKilitli : t(cuzdan.ok < p.hak ? 'okEksik' : 'okHak', p.hak, cuzdan.ok)} ${kay ? t('kaybedersen', kAd(kay)) : t('kaybetmez')}</p>` : dunya.ben && dunya.saldiriyor(u) ? `<p class="uyari">${t('sanaSaldiriyor', ulkeAdi(u))}</p>` : dunya.mesgul(k) ? `<p class="uyari">${t('savasta')}</p>` : `<p>${t('uzak')}</p>`}<div class="dugmeler">${kap}${acik && ok && !kayMesgul ? `<button type="button" class="ana" data-gir>${t('saldir')}</button>` : ''}</div>`, x => { if ('gir' in x) yolla({ t: 'saldir', k: k.id }); else kapat(); });
     if (acik) { const no = olcum; olc(savasAyar(p, ok), () => no !== olcum).then(b => { const e = b && $('zorV'); if (!e) return; e.textContent = t('sv')[b - 1]; e.parentNode.style.setProperty('--r', gucRengi(12 + (b - 1) * 18.25, 46)); }); }
   }
   if (!taze) { const m = 32000; harita.ucur({ x0: k.x - m, x1: k.x + m, y0: k.y - m, y1: k.y + m }, 1.2); }
@@ -127,7 +127,7 @@ const savasAyar = (p, ok) => ({ zorluk: p.z, dalga: p.dalga, komutan: p.komutan,
 function savasAc(m) {
   if (ekran && savasNo === m.id) return; savasKapat(); kapat(); const k = dunya.kale.get(m.k), u = k.sahip, p = m.p, pes = $('pes'); let sil; savasNo = m.id;
   $('oyun').hidden = false; $('mola').hidden = true; $('dusmanAd').textContent = kAd(k); pes.className = ''; pes.textContent = t('cekil'); bayrakTuvali(u.k, 300); bayrakTuvali(dunya.ben.k, 300);
-  const bitir = z => { clearTimeout(sil); const s = ekran.motor; olay('savas'); olay('vurulan', s.vurulan); olay('kafa', s.kafa); savasGuc = p.guc; yolla({ t: 'sonuc', id: m.id, kazandi: z, vurulan: s.vurulan, atilan: s.atilan }); savasKapat(); $('gelistir').hidden = true; goster('harita'); };
+  const bitir = z => { clearTimeout(sil); const s = ekran.motor; olay('savas'); olay('vurulan', s.vurulan); olay('kafa', s.kafa); savasGuc = p.guc; yolla({ t: 'sonuc', id: m.id, kazandi: z, vurulan: s.vurulan, atilan: s.atilan, dusen: s.dusen }); savasKapat(); $('gelistir').hidden = true; goster('harita'); };
   ekran = new SavasEkrani($('savas'), { iklim: iklim(k.cc, k.enlem), bayrak: i => bayrakTuvali(i ? u.k : dunya.ben.k, 300), ayar: savasAyar(p, m.ok), bitti: o => bitir(o.durum === 'kazandi'), degisti: gosterge(p.dalga.length) }); goster('harita');
   pes.onclick = () => { if (pes.className) return bitir(false); pes.className = 'emin'; pes.textContent = t('emin'); sil = setTimeout(() => { pes.className = ''; pes.textContent = t('cekil'); }, 3000); };
 }
@@ -139,14 +139,14 @@ function savasBitti(m) {
   if (m.o === ben) {
     if (m.kazandi) { olay('kale'); const r = sanEkle(kaleSani(savasGuc)); if (r) ipucu(`${t('yeniRutbe')} ${t('yeniRutbeM', t('rutbe')[r])}`, 6000); }
     cal(m.kazandi ? 'kazandi' : 'kaybetti'); titre(m.kazandi ? [60, 40, 120] : 200); acikKale = null; if (d.asama !== 'oyun') return;
-    panel(`<h2>${t(m.kazandi ? 'kazandi' : 'kaybetti')}</h2><p>${m.kazandi ? t('odaAldin', `<b>${ad}</b>`, eski) : giden ? t('odaVerdin', `<b>${kAd(giden)}</b>`, eski) : t('odaAlamadin', `<b>${ad}</b>`)}</p><div class="odul"><span>${t('kazanc')}</span><b>${PARA}+${sayi(m.para)}</b></div><div class="dugmeler"><button type="button" data-market>${t('market')}</button><button type="button" class="ana" data-k>${t('don')}</button></div>`, x => { kapat(); if ('market' in x) marketAc(true); });
+    panel(`<h2>${t(m.kazandi ? 'kazandi' : 'kaybetti')}</h2><p>${m.kazandi ? t('odaAldin', `<b>${ad}</b>`, eski) : giden ? t('odaVerdin', `<b>${kAd(giden)}</b>`, eski) : t('odaAlamadin', `<b>${ad}</b>`)}</p>${m.dusen ? `<p class="uyari">${t('okcuOldu', m.dusen)}</p>` : ''}<div class="odul"><span>${t('kazanc')}</span><b>${PARA}+${sayi(m.para)}</b></div><div class="dugmeler"><button type="button" data-market>${t('market')}</button><button type="button" class="ana" data-k>${t('don')}</button></div>`, x => { kapat(); if ('market' in x) marketAc(true); });
   } else if (!ekran) { if (m.sav === ben) cal(m.kazandi ? 'kaybetti' : 'dogru'); haber(m.kazandi ? t('odaAldi', oyuncu(m.o)?.ad ?? '?', ad) : t('odaAlamadi', oyuncu(m.o)?.ad ?? '?', ad), m.sav === ben ? 9000 : 5000); }
 }
 
 /* ---- Market: parayı sunucu düşer, savaş sürüyorsa alınan hemen işler ---- */
 function marketAc(x) { if (!cuzdan) return; if (ekran) { if (ekran.sonAn) return; durdur(true); } $('gelistir').hidden = !x; goster('harita'); if (x) { $('orduM').textContent = ''; $('marketGeri').textContent = '‹'; marketCiz(); $('gelistir').scrollTop = 0; } else if (ekran) { molaYaz(); $('surdur').focus(); } }
 function marketCiz() { $('paraG').innerHTML = PARA + sayi(cuzdan.para); $('gruplar').innerHTML = marketHTML(cuzdan, ekran ? ekran.motor.kalanOk : cuzdan.ok); }
-function alindi(a) { cal('para'); titre(30); $('orduM').textContent = ''; const m = ekran?.motor; if (!m) return; if (a.ok) m.okEkle(a.ok); if (a.gelisim) m.gelistir(a.gelisim, cuzdan.gelisim[a.gelisim]); if (a.kilicli) m.kilicli++; }
+function alindi(a) { cal('para'); titre(30); $('orduM').textContent = ''; const m = ekran?.motor; if (!m) return; if (a.ok) m.okEkle(a.ok); if (a.gelisim) m.gelistir(a.gelisim, cuzdan.gelisim[a.gelisim]); if (a.kilicli) m.kilicli++; if (a.okcu) m.okcuEkle(); }
 
 /* ---- Açılış ---- */
 async function ac() {
@@ -160,7 +160,7 @@ async function ac() {
   $('cikis').onclick = () => panel(`<h2>${t('odadanCik')}?</h2><p>${t('cikM')}</p><div class="dugmeler"><button type="button" data-k>${t('vazgec')}</button><button type="button" class="ana" data-cik>${t('odadanCik')}</button></div>`, x => 'cik' in x ? ayril() : d?.asama === 'bitti' ? siralama() : kapat());
   $('arti').onclick = () => harita.yakinlas(1.7); $('eksi').onclick = () => harita.yakinlas(1 / 1.7); $('evim').onclick = evim; $('siraBtn').onclick = siralama; $('market').onclick = () => marketAc(true); $('marketGeri').onclick = () => marketAc(false);
   $('serit').onclick = e => { const o = oyuncu(e.target.closest('[data-o]')?.dataset.o), u = o?.k && dunya.ulke.get(o.k); if (u?.kaleler.size) harita.ucur(u.kutu, 1.4); };
-  $('gruplar').onclick = e => { const g = s => e.target.closest(s); if (g('[data-al]')) yolla({ t: 'al', ne: 'gelisim', k: g('[data-al]').dataset.al }); if (g('[data-ok]')) yolla({ t: 'al', ne: 'ok', i: +g('[data-ok]').dataset.ok }); if (g('#kilicliAl')) yolla({ t: 'al', ne: 'kilicli' }); };
+  $('gruplar').onclick = e => { const g = s => e.target.closest(s); if (g('[data-al]')) yolla({ t: 'al', ne: 'gelisim', k: g('[data-al]').dataset.al }); if (g('[data-ok]')) yolla({ t: 'al', ne: 'ok', i: +g('[data-ok]').dataset.ok }); if (g('#kilicliAl')) yolla({ t: 'al', ne: 'kilicli' }); if (g('#okcuAl')) yolla({ t: 'al', ne: 'okcu' }); };
   $('kilicB').onclick = () => ekran?.motor.cagir(); $('molaD').onclick = $('okS').onclick = () => durdur(true); $('molaMarket').onclick = () => marketAc(true); $('surdur').onclick = () => durdur(false);
   addEventListener('visibilitychange', () => { if (document.hidden) durdur(true); }); addEventListener('keydown', e => { if (e.key === 'Escape' && ekran) $('gelistir').hidden ? durdur(!ekran.durdu) : marketAc(false); });
   setInterval(() => { if (ws?.readyState === 1) ws.send('{"t":"yokla"}'); }, 20000); // sunucu uzun süre sesi çıkmayanı kopmuş sayar

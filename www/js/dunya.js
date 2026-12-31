@@ -29,7 +29,8 @@ export class Dunya {
   bul(x, y) { for (const k of this.kale.values()) { const b = k.kutu; if (x >= b.x0 && x <= b.x1 && y >= b.y0 && y <= b.y1 && icinde(k.r, x, y)) return k; } return null; }
   /** u devleti şu an kim'in bir kalesine saldırıyor mu? Saldırdığı sürece ona karşı saldırıya geçilemez. */
   saldiriyor(u, kim = this.ben) { return u !== kim && this.savaslar.some(s => !s.isyan && s.k.sahip === u && s.d.sahip === kim); }
-  ulasir(k, kim = this.ben) { return k.sahip !== kim && !this.saldiriyor(k.sahip, kim) && k.komsu.some(n => n.k.sahip === kim); }
+  /** Komşu mu, saldırıya açık mı? Uğruna savaşılan kaleler savaş bitene kadar kapalıdır. */
+  ulasir(k, kim = this.ben) { return k.sahip !== kim && !this.saldiriyor(k.sahip, kim) && k.komsu.some(n => n.k.sahip === kim) && !this.mesgul(k); }
   hedefler() { return [...this.kale.values()].filter(k => this.ulasir(k)); }
   /** Saldırı öncesi gösterilen her şey. */
   plan(k, okcu = 0) {
@@ -37,8 +38,8 @@ export class Dunya {
     return { z, asker, dalga, komutan, son, guc: kaleGucu(z, asker), hak: okHakki(z, dalga, k.para, komutan, son, okcu), odul: Math.round(odul(z, asker, k.para) * (son ? 1.5 : 1) / 5) * 5, okcu: son ? askerSayisi(u.ilkSayi) : 0 };
   }
   aktar(k, kime, asker) { const e = k.sahip; e.kaleler.delete(k); e.bozul(); k.sahip = kime; k.asker = asker; kime.kaleler.add(k); kime.bozul(); this.surum++; return e; }
-  /** Oyuncu kaybedince: ölen askerler eksilir, saldırılan devlet sınırdaki en değersiz kaleyi alır. Son kale düşmez. */
-  kaybedilecek(hedef, kim = this.ben) { if (kim.kaleler.size < 2) return null; return hedef.komsu.map(n => n.k).filter(k => k.sahip === kim).sort((a, b) => a.para - b.para || a.a - b.a)[0] ?? null; }
+  /** Oyuncu kaybedince: ölen askerler eksilir, saldırılan devlet sınırdaki en değersiz kaleyi alır; savaşta olmayan kale varsa o seçilir. Son kale düşmez. */
+  kaybedilecek(hedef, kim = this.ben) { if (kim.kaleler.size < 2) return null; return hedef.komsu.map(n => n.k).filter(k => k.sahip === kim).sort((a, b) => this.mesgul(a) - this.mesgul(b) || a.para - b.para || a.a - b.a)[0] ?? null; }
   eksilt(k, vurulan) { k.asker = Math.max(5, k.asker - vurulan); }
   /** Oyuncunun kalesinin gücü, 1-100. */
   benimGuc(k) { return kaleGucu(zorluk(k.para, k.sahip.guc, this.baskentMi(k)), k.asker); }
@@ -76,7 +77,8 @@ export class Dunya {
     if (dustu) { this.aktar(d, kim, Math.max(8, kuvvet * .7)); return { ad: 'aldi', kale: d, kim, kimden, isyan: s.isyan, bitti: !kimden.kaleler.size }; }
     d.asker = Math.max(kimden === this.ben ? 3 : 6, d.asker * .7); return { ad: 'dayandi', kale: d, kim, kimden, isyan: s.isyan };
   }
-  mesgul(k) { return this.kilit.has(k) || this.savaslar.some(s => s.k === k || s.d === k); }
+  /** Kale bir savaşın içinde mi: alınmak istenen ya da saldıranın kaybedebileceği kale. serbest: saldıranın son kalesi, kaybedilmez. */
+  mesgul(k) { return this.kilit.has(k) || this.savaslar.some(s => s.d === k || s.k === k && !s.serbest); }
   sec(l, rnd) { let t = 0; const m = l.map(x => t += x[2]), r = rnd() * t; return l[m.findIndex(x => x >= r)] ?? null; }
   savasSec(rnd) {
     const l = [];

@@ -5,7 +5,7 @@ import { t, ayar, ayarla, yer, ulkeAdi } from './dil.js';
 import { cal, titre } from './ses.js';
 import { Harita, RENK } from './harita.js';
 import { bayraklariAc, bayrakEkle, bayrakTuvali, bayrakCiz, bayrakBekle } from './bayraklar.js';
-import { teselli, iklim, baslangicOk, gucRengi, TIK, GELIR_SURE, GELIR_SINIRI, kaleGeliri, EK_ASKER, GARNIZON_SINIRI, ALINAN_ASKER, askerFiyat, yatistirma, tekrarFiyat, TEKRAR_SN, BASLANGIC_PARA, OK_PAKET, OK_DESTEK, GELISIM, KILICLI_FIYAT, KILICLI_SINIRI, fiyat } from './kurallar.js';
+import { teselli, iklim, baslangicOk, gucRengi, TIK, GELIR_SURE, GELIR_SINIRI, kaleGeliri, EK_ASKER, GARNIZON_SINIRI, ALINAN_ASKER, askerFiyat, yatistirma, tekrarFiyat, TEKRAR_SN, BASLANGIC_PARA, OK_PAKET, OK_DESTEK, GELISIM, KILICLI_FIYAT, KILICLI_SINIRI, OKCU_FIYAT, OKCU_SINIRI, yenilgideOlen, fiyat } from './kurallar.js';
 import { olc } from './tahmin.js';
 import { reklamIzle, reklamVar, gizlilikVar, gizlilikAc, magazaAc, bekleyenTeslim, paketFiyat, paketAl, satisVar, PAKETLER } from './magaza.js';
 import { SavasEkrani } from './savas.js';
@@ -42,7 +42,7 @@ let gecen = 0, sonDk = 0;
 function saniye() {
   if (!ekran) sayacYaz();
   if (!ben || document.hidden) return; gelirAl(); if (kalanDk() !== sonDk) { sonDk = kalanDk(); ozet(); }
-  if (ekran || harita.hedef || harita.risk || savas || $('sahne').inert) return; if (++gecen >= TIK) { gecen = 0; for (const o of dunya.tik()) olayGoster(o); harita.iste(); ozet(); kaydet(); } kusatmaYaz();
+  if (ekran || harita.hedef || harita.risk || savas || $('sahne').inert) return; if (++gecen >= TIK) { gecen = 0; for (const o of dunya.tik()) olayGoster(o); harita.iste(); ozet(); kaydet(); const s = dunya.kale.get($('panel').querySelector('[data-savasta]')?.dataset.savasta); if (s && !dunya.mesgul(s)) kalePanel(s); /* savaş bitti: panel saldırıya açılır */ } kusatmaYaz();
 }
 function olayGoster(o) {
   if (o.ad === 'saldiri') { if (o.kimden === dunya.ben) { cal('boru'); titre([80, 60, 80]); } return; }
@@ -138,7 +138,7 @@ function kalePanel(k, yarim) {
   harita.hedef = acik ? k.r : null; harita.risk = kay?.r ?? null; harita.iste();
   panel(`<h2>${yarim ? t('yarim', kAd(k)) : kAd(k)}${bas}</h2><p>${t('sahibi', `<b>${ulkeAdi(u)}</b>`, u.kaleler.size, sayi(u.asker))}</p>
     <div class="bilgiler">${kutucuk(t('kaleGucu'), p.guc, gucRengi(p.guc, 46))}${kutucuk(t('zorlukA'), t('olcuyor'), null, 'zorV')}${kutucuk(t('gelen'), p.asker + (p.dalga.length > 1 ? ` <small>${p.dalga.length} ${t('bolum').toLocaleLowerCase(yer())}</small>` : ''))}${kutucuk(t('gelir'), `${PARA} ${t('dakika', kaleGeliri(k.para, ALINAN_ASKER))}`)}</div>
-    ${acik ? `<div class="odul"><span>${t('odul')}</span><b>${PARA}${sayi(p.odul)}</b>${p.okcu ? `<b>${ADAM}+${p.okcu}</b>` : ''}</div>${p.son ? `<p class="uyari">${t('sonKale', ulkeAdi(u))}</p>` : ''}<p>${durum.ok < p.hak ? t('okEksik', p.hak, durum.ok) : t('okHak', p.hak, durum.ok)} ${kay ? t('kaybedersen', kAd(kay)) : t('kaybetmez')}</p>` : `<p${dunya.saldiriyor(u) ? ' class="uyari"' : ''}>${dunya.saldiriyor(u) ? t('sanaSaldiriyor', ulkeAdi(u)) : t('uzak')}</p>`}
+    ${acik ? `<div class="odul"><span>${t('odul')}</span><b>${PARA}${sayi(p.odul)}</b>${p.okcu ? `<b>${ADAM}+${p.okcu}</b>` : ''}</div>${p.son ? `<p class="uyari">${t('sonKale', ulkeAdi(u))}</p>` : ''}<p>${durum.ok < p.hak ? t('okEksik', p.hak, durum.ok) : t('okHak', p.hak, durum.ok)} ${kay ? t('kaybedersen', kAd(kay)) : t('kaybetmez')}</p>` : dunya.saldiriyor(u) ? `<p class="uyari">${t('sanaSaldiriyor', ulkeAdi(u))}</p>` : dunya.mesgul(k) ? `<p class="uyari" data-savasta="${k.id}">${t('savasta')}</p>` : `<p>${t('uzak')}</p>`}
     <div class="dugmeler">${yarim ? '' : acik ? `<button type="button" data-k>${t('vazgec')}</button>` : kap}${acik && durum.ok < p.hak ? `<button type="button" data-okal>${t('okAl')}</button>` : ''}${acik && ok ? `<button type="button" class="ana" data-gir>${t('saldir')}</button>` : ''}</div>`, d => { if ('gir' in d) return savasBaslat(k, p, ok, kay); if ('okal' in d) { savas = yarim ? k : null; kapat(); return git('gelistir'); } kapat(); });
   uc(); zorlukOlc(p, ok);
 }
@@ -168,19 +168,22 @@ const ayarla2 = (p, ok) => ({ zorluk: p.z, dalga: p.dalga, komutan: p.komutan, s
 /* ---- Savaş ---- */
 /** ek: önceki denemede savaş sırasında alınan oklar; kaleye götürülebilecek oka eklenir. */
 function savasBaslat(k, p, ok, kay, ek = 0) {
-  const u = p.savunma?.kim ?? k.sahip, e = $('oyun'), pes = $('pes'); let okBas = durum.ok; olcum++; panel(null); $('alt').hidden = true; e.hidden = false; $('sahne').inert = true; $('mola').hidden = true; harita.uyut(true);
+  const u = p.savunma?.kim ?? k.sahip, e = $('oyun'), pes = $('pes'); let okBas = durum.ok, askerBas = durum.asker; olcum++; panel(null); $('alt').hidden = true; e.hidden = false; $('sahne').inert = true; $('mola').hidden = true; harita.uyut(true);
   $('dusmanAd').textContent = p.savunma?.isyan ? t('isyancilar') : p.savunma ? ulkeAdi(u) : kAd(k); pes.className = ''; pes.textContent = t('cekil'); let sil; savas = k; kaydet();
-  const bitir = z => { clearTimeout(sil); const v = ekran.motor.vurulan; olay('savas'); olay('vurulan', v); olay('kafa', ekran.motor.kafa); ekran.kapat(); ekran = null; e.hidden = true; $('sahne').inert = false; harita.uyut(false); if (z) { durum.tekrar = null; sonuc(k, p, kay, true, v); } else { durum.kayip = { v, okBas, ek }; kaydet(); kayipPanel(k, p, kay); } };
+  const olenYaz = () => { durum.asker = Math.max(0, askerBas - ekran.motor.dusen); }; // ölen okçu hemen eksilir; tekrar savaşılırsa geri gelir
+  const bitir = z => { clearTimeout(sil); olenYaz(); const v = ekran.motor.vurulan, dusen = ekran.motor.dusen; olay('savas'); olay('vurulan', v); olay('kafa', ekran.motor.kafa); ekran.kapat(); ekran = null; e.hidden = true; $('sahne').inert = false; harita.uyut(false); if (z) { durum.tekrar = null; sonuc(k, p, kay, true, v, dusen); } else { durum.kayip = { v, okBas, ek, askerBas, dusen }; kaydet(); kayipPanel(k, p, kay); } };
   bayrakTuvali(u.k, 300); bayrakTuvali(ben, 300);
   okEkle = n => { okBas += n; ek += n; durum.ok += n; ekran.motor.okEkle(n); };
+  okcuEkle = () => { askerBas++; durum.asker++; ekran.motor.okcuEkle(); };
+  const goster = gosterge(p.dalga.length);
   ekran = new SavasEkrani($('savas'), {
     iklim: iklim(k.cc, k.enlem), bayrak: i => bayrakTuvali(i ? u.k : ben, 300), ilk: durum.savas === 0, ayar: ayarla2(p, ok), atildi: n => okYaz(okBas - ok + n), bitti: o => bitir(o.durum === 'kazandi'),
-    degisti: gosterge(p.dalga.length),
+    degisti: o => { goster(o); if (durum.asker !== askerBas - o.dusen) olenYaz(); },
   });
   pes.onclick = () => { if (pes.className) return bitir(false); pes.className = 'emin'; pes.textContent = t('emin'); sil = setTimeout(() => { pes.className = ''; pes.textContent = t('cekil'); }, 3000); };
 }
 function durdur(d) { if (!ekran || ekran.sonAn) return; ekran.durdu = d; ekran.nisan = null; $('mola').hidden = !d; if (d) { molaCiz(); if ($('gelistir').hidden) $('surdur').focus(); } }
-let okEkle = null; // süren savaşa ok ekler
+let okEkle = null, okcuEkle = null; // süren savaşa ok ve okçu ekler
 function molaCiz() { $('molaV').textContent = `${t('molaOk', sayi(ekran.motor.kalanOk))} · ${t('molaPara', sayi(durum.para))}`; }
 /** Savaş sürerken açılan market: savaş arkada durur, kapanınca durdurma ekranına dönülür. */
 function savasMarketi(ac) { if (!ekran || ekran.sonAn) return; if (ac) durdur(true); $('savasaDon').hidden = !ac; $('gelistir').hidden = !ac; if (ac) { gelistirCiz(); $('gelistir').scrollTop = 0; $('savasaDon').focus(); } else { molaCiz(); $('surdur').focus(); } }
@@ -189,8 +192,8 @@ let kayipZ;
 function kayipPanel(k, p, kay) {
   clearInterval(kayipZ); let sn = TEKRAR_SN;
   const h = durum.tekrar ?? { n: 0, reklam: false }, f = tekrarFiyat(p.guc, h.n), giden = p.savunma ? k : kay; cal('kaybetti'); titre(200); harita.hedef = null; harita.risk = giden?.r ?? null; harita.iste();
-  const kabul = () => { clearInterval(kayipZ); const v = durum.kayip.v; durum.kayip = durum.tekrar = null; sonuc(k, p, kay, false, v); };
-  const tekrar = reklam => { clearInterval(kayipZ); const ek = durum.kayip.ek || 0; durum.ok = durum.kayip.okBas; durum.kayip = null; durum.tekrar = { n: h.n + (reklam ? 0 : 1), reklam: h.reklam || reklam }; kaydet(); ozet(); savasBaslat(k, p, Math.min(durum.ok, p.hak + ek), kay, ek); };
+  const kabul = () => { clearInterval(kayipZ); const { v, dusen } = durum.kayip; durum.kayip = durum.tekrar = null; sonuc(k, p, kay, false, v, dusen); };
+  const tekrar = reklam => { clearInterval(kayipZ); const ek = durum.kayip.ek || 0; durum.ok = durum.kayip.okBas; durum.asker = durum.kayip.askerBas ?? durum.asker; durum.kayip = null; durum.tekrar = { n: h.n + (reklam ? 0 : 1), reklam: h.reklam || reklam }; kaydet(); ozet(); savasBaslat(k, p, Math.min(durum.ok, p.hak + ek), kay, ek); };
   panel(`<h2>${t('kaybetti')}</h2><p>${t(giden ? 'kayipM' : 'kayipK', `<b>${kAd(giden ?? k)}</b>`)} ${t('tekrarM')}</p><div class="kalanSn" role="timer"><i><u style="animation-duration:${TEKRAR_SN}s"></u></i><b>${sn}</b></div>${!h.reklam && reklamVar() ? `<button type="button" class="ana tamEn" data-reklam>${REKLAM}${t('tekrarR')}</button>` : ''}<button type="button" class="tamEn ${durum.para >= f ? 'var' : ''}" data-para>${t('tekrarP')} ${PARA}${sayi(f)}</button><button type="button" class="sil" data-kabul>${t('kabul')}</button>`, async d => {
     if ('reklam' in d) { if (await reklam()) tekrar(true); } else if ('para' in d) { if (ode(f)) tekrar(false); }
     else if ('kabul' in d) kabul();
@@ -211,7 +214,7 @@ function sayacYaz(sessiz) {
   const n = hazirSayisi(); if (n !== hazirSon) { if (n > hazirSon && !sessiz && ben && !ekran && !$('sahne').inert && $('panel').hidden) ipucu(t('odulHazir'), 5000); if (!(n > hazirSon && (ekran || !$('panel').hidden))) hazirSon = n; }
   for (const e of document.querySelectorAll('.sayac')) { e.hidden = !n; e.textContent = n; }
 }
-function kayipAc() { const k = savas, s = dunya.kusatma; k.sahip === dunya.ben ? kayipPanel(k, dunya.savunma(s), null) : kayipPanel(k, dunya.plan(k, durum.asker), dunya.kaybedilecek(k)); }
+function kayipAc() { const k = savas, s = dunya.kusatma; k.sahip === dunya.ben ? kayipPanel(k, dunya.savunma(s), null) : kayipPanel(k, dunya.plan(k, durum.kayip.askerBas ?? durum.asker), dunya.kaybedilecek(k)); }
 let reklamda = false;
 /** Reklam gösterir; sonuna kadar izlendiyse doğru döner. */
 async function reklam() { if (reklamda) return false; reklamda = true; try { const r = await reklamIzle(); if (r !== 'izlendi') ($('gelistir').hidden ? haber : m => { $('orduM').textContent = m; })(t(r === 'kapandi' ? 'reklamKapandi' : 'reklamYok')); return r === 'izlendi'; } finally { reklamda = false; } }
@@ -224,18 +227,20 @@ function ikiKatSay() {
 }
 /** Kazanılan ödülü reklam karşılığı bir kez daha verir. */
 async function ikiKatAl(para) { if (!$('panel').querySelector('[data-iki]') || !await reklam()) return; const b = $('panel').querySelector('[data-iki]'); if (!b) return; durum.para += para; kaydet(); ozet(); cal('para'); const o = $('panel').querySelector('.odul .paraO'); o.innerHTML = `${PARA}+${sayi(para * 2)}`; const m = document.createElement('p'); m.textContent = t('ikiKatOldu'); b.replaceWith(m); }
-function savunmaSonuc(k, p, kazandi, vurulan) {
-  const s = p.savunma, para = kazandi ? p.odul : teselli(vurulan); savas = null; harita.risk = null; durum.savas++; if (kazandi) durum.zafer++; durum.para += para; dunya.sonlandir(s, !kazandi); let san = 0; if (kazandi) { olay('savun'); san = sanVer(savunmaSani(p.guc)); cal('kazandi'); titre([60, 40, 120]); } const yardim = destek(); ozet(); kaydet(); harita.iste();
-  panel(`<h2>${t(kazandi ? 'savundun' : 'kaybetti')}</h2><p>${s.isyan && kazandi ? t('isyanKazandin', `<b>${kAd(k)}</b>`) : t(kazandi ? 'savundunM' : 'dustuM', ulkeAdi(s.kim), `<b>${kAd(k)}</b>`)}</p><div class="odul"><span>${t('kazanc')}</span>${san ? sanRozet(san) : ''}<b class="paraO">${PARA}+${sayi(para)}</b></div>${kazandi ? ikiKat(para) : ''}${yardim ? `<p>${t('destek', OK_DESTEK)}</p>` : ''}<div class="dugmeler"><button type="button" data-market>${t('market')}</button><button type="button" class="ana" data-don>${t('don')}</button></div>`, d => { if ('iki' in d) return ikiKatAl(para); kapat(); if ('market' in d) git('gelistir'); });
+/** Savaşta ölen okçular; yenilgide sağ kalanlardan da ölen olur. Sonuç panelinin satırını verir. */
+function okcuKaybi(kazandi, dusen = 0) { if (!kazandi) { const n = yenilgideOlen(durum.asker); durum.asker -= n; dusen += n; } return dusen ? `<p class="uyari">${t('okcuOldu', dusen)}</p>` : ''; }
+function savunmaSonuc(k, p, kazandi, vurulan, dusen) {
+  const s = p.savunma, olen = okcuKaybi(kazandi, dusen), para = kazandi ? p.odul : teselli(vurulan); savas = null; harita.risk = null; durum.savas++; if (kazandi) durum.zafer++; durum.para += para; dunya.sonlandir(s, !kazandi); let san = 0; if (kazandi) { olay('savun'); san = sanVer(savunmaSani(p.guc)); cal('kazandi'); titre([60, 40, 120]); } const yardim = destek(); ozet(); kaydet(); harita.iste();
+  panel(`<h2>${t(kazandi ? 'savundun' : 'kaybetti')}</h2><p>${s.isyan && kazandi ? t('isyanKazandin', `<b>${kAd(k)}</b>`) : t(kazandi ? 'savundunM' : 'dustuM', ulkeAdi(s.kim), `<b>${kAd(k)}</b>`)}</p>${olen}<div class="odul"><span>${t('kazanc')}</span>${san ? sanRozet(san) : ''}<b class="paraO">${PARA}+${sayi(para)}</b></div>${kazandi ? ikiKat(para) : ''}${yardim ? `<p>${t('destek', OK_DESTEK)}</p>` : ''}<div class="dugmeler"><button type="button" data-market>${t('market')}</button><button type="button" class="ana" data-don>${t('don')}</button></div>`, d => { if ('iki' in d) return ikiKatAl(para); kapat(); if ('market' in d) git('gelistir'); });
   ikiKatSay(); harita.parlama = { r: k.r, t: performance.now() + 500, renk: '#fff' }; const m = 45000; harita.ucur({ x0: k.x - m, x1: k.x + m, y0: k.y - m, y1: k.y + m }, 1.3);
 }
-function sonuc(k, p, kay, kazandi, vurulan) {
-  if (p.savunma) return savunmaSonuc(k, p, kazandi, vurulan);
-  const u = k.sahip, ad = kAd(k), para = kazandi ? p.odul : teselli(vurulan); let metin, son = false, san = 0; harita.hedef = harita.risk = null; savas = null; durum.savas++; durum.para += para; if (kazandi) cal('kazandi');
+function sonuc(k, p, kay, kazandi, vurulan, dusen) {
+  if (p.savunma) return savunmaSonuc(k, p, kazandi, vurulan, dusen);
+  const u = k.sahip, ad = kAd(k), olen = okcuKaybi(kazandi, dusen), para = kazandi ? p.odul : teselli(vurulan); let metin, son = false, san = 0; harita.hedef = harita.risk = null; savas = null; durum.savas++; durum.para += para; if (kazandi) cal('kazandi');
   if (kazandi) { durum.zafer++; dunya.aktar(k, dunya.ben, ALINAN_ASKER); son = !u.kaleler.size; if (son) { durum.asker += p.okcu; olay('devlet'); } olay('kale'); san = sanVer(kaleSani(p.guc, son)); metin = t('kazandiM', `<b>${ad}</b>`, ALINAN_ASKER) + (son ? ' ' + t('silindi', ulkeAdi(u)) : ''); titre([60, 40, 120]); }
   else { dunya.eksilt(k, vurulan); if (kay) dunya.aktar(kay, u, 10); metin = `${kay ? t('kaybettiM', `<b>${kAd(kay)}</b>`) : t('kaybettiK', `<b>${ad}</b>`)} ${t('eksildi', Math.round(k.asker))}`; titre(200); }
   const yardim = destek(), hepsi = dunya.ben.kaleler.size === dunya.kale.size; if (hepsi) olay('dunya'); ozet(); kaydet(); harita.iste();
-  panel(`<h2>${t(hepsi ? 'dunya' : kazandi ? 'kazandi' : 'kaybetti')}</h2><p>${metin}</p><div class="odul"><span>${t('kazanc')}</span>${san ? sanRozet(san) : ''}<b class="paraO">${PARA}+${sayi(para)}</b>${son ? `<b>${ADAM}+${p.okcu}</b>` : ''}</div>${kazandi ? ikiKat(para) : ''}${yardim ? `<p>${t('destek', OK_DESTEK)}</p>` : ''}
+  panel(`<h2>${t(hepsi ? 'dunya' : kazandi ? 'kazandi' : 'kaybetti')}</h2><p>${metin}</p>${olen}<div class="odul"><span>${t('kazanc')}</span>${san ? sanRozet(san) : ''}<b class="paraO">${PARA}+${sayi(para)}</b>${son ? `<b>${ADAM}+${p.okcu}</b>` : ''}</div>${kazandi ? ikiKat(para) : ''}${yardim ? `<p>${t('destek', OK_DESTEK)}</p>` : ''}
     <div class="dugmeler"><button type="button" data-market>${t('market')}</button><button type="button" class="ana" data-don>${t('don')}</button></div>`, d => { if ('iki' in d) return ikiKatAl(para); kapat(); if ('market' in d) git('gelistir'); });
   ikiKatSay(); if (kazandi) cal('para'); const r = kazandi || !kay ? k : kay; harita.parlama = { r: r.r, t: performance.now() + 500, renk: '#fff' }; const m = 45000; harita.ucur({ x0: r.x - m, x1: r.x + m, y0: r.y - m, y1: r.y + m }, 1.3);
 }
@@ -296,6 +301,11 @@ function kilicliAl() {
   if (durum.kilicli >= KILICLI_SINIRI) return; if (durum.para < KILICLI_FIYAT) { cal('yanlis'); $('orduM').textContent = t('yetmez', sayi(KILICLI_FIYAT - durum.para)); return; }
   durum.para -= KILICLI_FIYAT; durum.kilicli++; if (ekran) ekran.motor.kilicli++; kaydet(); cal('para'); titre(30); gelistirCiz(); $('kilicliAl')?.focus();
 }
+/** Okçu: savaşın ortasında alınırsa hemen yerini alır. */
+function okcuAl() {
+  if (durum.asker >= OKCU_SINIRI) return; if (durum.para < OKCU_FIYAT) { cal('yanlis'); $('orduM').textContent = t('yetmez', sayi(OKCU_FIYAT - durum.para)); return; }
+  durum.para -= OKCU_FIYAT; if (ekran) okcuEkle(); else durum.asker++; kaydet(); cal('para'); titre(30); gelistirCiz(); $('okcuAl')?.focus();
+}
 function satinAl(k) {
   if (!alinir(k)) { cal('yanlis'); const e = $('orduM'); e.textContent = t('yetmez', sayi(fiyat(k, durum.gelisim[k]) - durum.para)); return; }
   durum.para -= fiyat(k, durum.gelisim[k]); durum.gelisim[k]++; ekran?.motor.gelistir(k, durum.gelisim[k]); kaydet(); cal('para'); titre(30); gelistirCiz(); $('al-' + k)?.focus();
@@ -314,12 +324,12 @@ async function ac() {
   for (const b of document.querySelectorAll('.ekran [data-git]')) b.onclick = () => git(b.dataset.git);
   $('ara').oninput = kartlariCiz; $('sirala').onclick = () => { kaleyeGore = !kaleyeGore; kartlariCiz(); $('kartlar').scrollTop = 0; };
   $('kartlar').onclick = e => { const b = e.target.closest('button'); if (!b) return; $('kartlar').querySelector('[aria-pressed=true]')?.setAttribute('aria-pressed', false); b.setAttribute('aria-pressed', true); secilen = b.dataset.u; seciliCiz(); };
-  $('gruplar').onclick = e => { const b = e.target.closest('[data-al]'); if (b) satinAl(b.dataset.al); const o = e.target.closest('[data-ok]'); if (o) okAl(+o.dataset.ok); if (e.target.closest('#kilicliAl')) kilicliAl(); const r = e.target.closest('[data-rek]'); if (r) reklamOdul(r.dataset.rek); if (e.target.closest('#gorunumeGit')) git('gorunum'); const c = e.target.closest('[data-coin]'); if (c) coinAl(c.dataset.coin); }; new ResizeObserver(orduCiz).observe($('ordu'));
+  $('gruplar').onclick = e => { const b = e.target.closest('[data-al]'); if (b) satinAl(b.dataset.al); const o = e.target.closest('[data-ok]'); if (o) okAl(+o.dataset.ok); if (e.target.closest('#kilicliAl')) kilicliAl(); if (e.target.closest('#okcuAl')) okcuAl(); const r = e.target.closest('[data-rek]'); if (r) reklamOdul(r.dataset.rek); if (e.target.closest('#gorunumeGit')) git('gorunum'); const c = e.target.closest('[data-coin]'); if (c) coinAl(c.dataset.coin); }; new ResizeObserver(orduCiz).observe($('ordu'));
   $('ayarSes').onclick = () => { ayarla('ses', !ayar.ses); metinler(); }; $('ayarTitre').onclick = () => { ayarla('titresim', !ayar.titresim); metinler(); titre(60); };
   for (const b of document.querySelectorAll('[data-dil]')) b.onclick = () => { ayarla('dil', b.dataset.dil); metinler(); };
   $('gizlilikS').hidden = !gizlilikVar; $('gizlilik').onclick = gizlilikAc; $('molaD').onclick = $('okS').onclick = () => durdur(true); $('kilicB').onclick = () => ekran?.motor.cagir(); $('molaMarket').onclick = () => savasMarketi(true); $('savasaDon').onclick = () => savasMarketi(false); $('surdur').onclick = () => durdur(false); addEventListener('visibilitychange', () => { if (document.hidden) { kaydet(); durdur(true); } }); addEventListener('pagehide', kaydet);
   addEventListener('keydown', e => { if (e.key === 'Escape' && ekran) $('gelistir').hidden ? durdur(!ekran.durdu) : savasMarketi(false); });
-  addEventListener('click', e => { if (e.target.closest('button') && !e.target.closest('[data-al],[data-ok],[data-coin],[data-odul],#kilicliAl,#kilicB,#gorunumAl')) cal('dokun'); });
+  addEventListener('click', e => { if (e.target.closest('button') && !e.target.closest('[data-al],[data-ok],[data-coin],[data-odul],#okcuAl,#kilicliAl,#kilicB,#gorunumAl')) cal('dokun'); });
   document.fonts?.ready.then(() => { harita.tk = null; harita.iste(); });
   if (k?.ben && dunya.ulke.has(k.ben)) {
     dunya.yukle(k.kale ?? {}); dunya.tikSayisi = k.tik || 0; dunyaAc(dunya, k.ben); const b = bos(ben); durum = { ...b, ...k.durum, gelisim: { ...b.gelisim, ...k.durum?.gelisim } };

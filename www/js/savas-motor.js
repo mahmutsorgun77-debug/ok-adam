@@ -1,6 +1,6 @@
 // Ok savaşının kuralları. Ekrandan bağımsızdır, testler de bunu çalıştırır.
 // Birim: çöp adam 70 birim boyunda. x sağa, y aşağı artar; zemin y = 0.
-import { deger, buyukler, kilicliVar, BOLUM_ARTISI, KILICLI_CAN, KILICLI_GUC } from './kurallar.js';
+import { deger, buyukler, kilicliVar, BOLUM_ARTISI, KILICLI_CAN, KILICLI_GUC, OKCU_YARA } from './kurallar.js';
 export const YC = 900, SAHADA_EN_COK = 12, BEN_X = 150, CEPHE = 192;
 export const OMUZ = 47, BOY = 70;
 const D2 = Math.PI / 180, sinirla = (x, a, b) => Math.min(b, Math.max(a, x));
@@ -22,13 +22,19 @@ const KALKAN = .3, DIP = 36; // kalkan gövdeye gelen vuruşun yalnızca bu kada
 
 export class Savas {
   constructor({ zorluk, dalga = [12], komutan = false, son = false, gelisim = {}, asker = 0, kilicli = 0, okSayisi = Infinity, W = 540, rnd = Math.random }) {
-    Object.assign(this, { zorluk, dalga, komutan, son, bolum: dalga.length, W, rnd, b: 0, t: 0, durum: 'oyun', dusman: [], ok: [], olay: [], vurulan: 0, kafa: 0, kalanOk: okSayisi, atilan: 0, kilicli, cagrildi: false });
+    Object.assign(this, { zorluk, dalga, komutan, son, bolum: dalga.length, W, rnd, b: 0, t: 0, durum: 'oyun', dusman: [], ok: [], olay: [], vurulan: 0, kafa: 0, kalanOk: okSayisi, atilan: 0, kilicli, cagrildi: false, olenOkcu: 0 });
     const d = k => deger(k, gelisim[k] ?? 0), n = Math.min(SAHADA_EN_COK, asker), kat = n ? asker / n : 1; // fazlası sahadakileri güçlendirir
     this.ben = { ben: true, x: BEN_X, y: 8, can: d('benCan'), tam: d('benCan'), guc: d('benGuc'), aci: .25, ger: 0, bek: 0, b: 1.08 };
-    this.dost = [this.ben]; this.yayaCan = d('askerCan') * KILICLI_CAN; this.yayaGuc = d('askerGuc') * KILICLI_GUC;
-    for (let i = 0; i < n; i++) { const s = i / 4 | 0, r = i % 4; this.dost.push({ x: 104 - s * 36 - r * 8, y: -20 + r * 15, can: d('askerCan') * kat, tam: d('askerCan') * kat, guc: d('askerGuc') * kat, aci: .35, ger: 0, bek: .6 + rnd() * 1.6, b: .9 }); }
+    this.dost = [this.ben]; this.yayaCan = d('askerCan') * KILICLI_CAN; this.yayaGuc = d('askerGuc') * KILICLI_GUC; this.okcuCan = d('askerCan'); this.okcuGuc = d('askerGuc');
+    for (let i = 0; i < n; i++) this.okcuDiz(i, kat);
     this.bolumBasla();
   }
+  /** Arkadaki i. yere okçu koyar; kat: kaç okçunun yerine geçtiği. */
+  okcuDiz(i, kat = 1) { const s = i / 4 | 0, r = i % 4; this.dost.push({ yuva: i, adet: kat, x: 104 - s * 36 - r * 8, y: -20 + r * 15, can: this.okcuCan * kat, tam: this.okcuCan * kat, guc: this.okcuGuc * kat, aci: .35, ger: 0, bek: .6 + this.rnd() * 1.6, b: .9 }); }
+  /** Savaş sürerken satın alınan okçu boş bir yere geçer. */
+  okcuEkle() { const dolu = new Set(this.dost.filter(d => d.adet && !d.olu).map(d => d.yuva)); let i = 0; while (dolu.has(i)) i++; if (i < SAHADA_EN_COK) this.okcuDiz(i); }
+  /** Bu savaşta ölen okçu sayısı. */
+  get dusen() { return Math.round(this.olenOkcu); }
   get hiz() { return Math.sqrt(1.5 * this.W * YC); }
   get toplam() { return this.sira.length + this.dusman.filter(d => !d.olu).length; }
   /** Ekran döndüğünde alan genişler ya da daralır; düşmanlar yolda aynı yerde kalır. */
@@ -61,7 +67,7 @@ export class Savas {
   okEkle(n) { this.kalanOk += n; }
   /** Savaş sürerken alınan geliştirme: sahadakiler hemen güçlenir, artan can eklenir. */
   gelistir(k, duzey) {
-    const kat = deger(k, duzey) / deger(k, duzey - 1); if (k === 'askerCan') this.yayaCan *= kat; if (k === 'askerGuc') this.yayaGuc *= kat;
+    const kat = deger(k, duzey) / deger(k, duzey - 1); if (k === 'askerCan') this.yayaCan *= kat; if (k === 'askerGuc') this.yayaGuc *= kat; if (k === 'askerCan') this.okcuCan *= kat; if (k === 'askerGuc') this.okcuGuc *= kat;
     for (const d of k.startsWith('ben') ? [this.ben] : this.dost.filter(x => !x.ben)) { if (k.endsWith('Guc')) d.guc *= kat; else { const ek = d.tam * (kat - 1); d.tam += ek; if (!d.olu) d.can += ek; } }
   }
   /** Oyuncunun atışı: açı yukarı artı (radyan), guc 0-1. */
@@ -82,9 +88,9 @@ export class Savas {
   }
   yarala(h, guc, x, y, kafa, sen = false, kalkan = false) {
     if (h.guc && this.durum === 'kazandi') return; // savaş bittikten sonra düşen oklar sayılmaz
-    if (kafa && sen) this.kafa++; h.can -= guc; h.sarsil = .16; this.olay.push({ ad: 'isabet', x, y, guc, kafa, sen, kalkan, dost: !!h.guc, ben: !!h.ben });
+    if (h.adet) guc *= OKCU_YARA; if (kafa && sen) this.kafa++; h.can -= guc; h.sarsil = .16; this.olay.push({ ad: 'isabet', x, y, guc, kafa, sen, kalkan, dost: !!h.guc, ben: !!h.ben });
     if (h.can > 0 || h.olu) return; h.can = 0; h.olu = .001;
-    if (!h.guc) { this.vurulan++; this.olay.push({ ad: 'dustu', x: h.x, y: h.y, tur: h.tur }); } else if (h.ben) { this.durum = 'kaybetti'; this.olay.push({ ad: 'bitti', kazandi: false }); }
+    if (!h.guc) { this.vurulan++; this.olay.push({ ad: 'dustu', x: h.x, y: h.y, tur: h.tur }); } else if (h.ben) { this.durum = 'kaybetti'; this.olay.push({ ad: 'bitti', kazandi: false }); } else if (h.adet) { this.olenOkcu += h.adet; this.olay.push({ ad: 'okcuOldu', x: h.x, y: h.y }); }
   }
   carpti(h, x, y) {
     const b = h.b, dy = h.y - y; if (Math.abs(x - h.x) > 15 * b) return 0;

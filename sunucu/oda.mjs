@@ -51,7 +51,7 @@ class Oda {
     this.herkese({ t: 'durum', kod: this.kod, asama: this.asama, cag: this.cag, kurucu: this.kurucu, oyunNo: this.oyunNo, siradaki: this.asama === 'sec' ? this.sira[this.secSira] : null, kalan: this.asama === 'sec' ? kalan(this.secBitis) : this.asama === 'oyun' ? kalan(this.bitis) : 0,
       oyuncular: [...this.oyuncular.values()].map(o => ({ id: o.id, ad: o.ad, rutbe: o.rutbe, renk: o.renk, k: o.u?.k ?? null, bagli: !!o.bag, elendi: o.elendi, gitti: o.gitti, savasta: !!this.savasi(o), koruma: kalan(o.koruma), kale: o.u?.kaleler.size ?? 0, fark: o.u ? o.u.kaleler.size - o.u.ilkSayi : 0 })) });
   }
-  dunyaMesaji() { return { t: 'dunya', kale: this.dunya.kaydet(), savas: [...[...this.savaslar.values()].map(w => [w.kaynak.id, w.k.id]), ...this.dunya.kaydetSavas().map(s => [s[0], s[1]])] }; }
+  dunyaMesaji() { return { t: 'dunya', kale: this.dunya.kaydet(), savas: [...[...this.savaslar.values()].map(w => [(w.kay ?? w.kaynak).id, w.k.id, w.kay ? 0 : 1]), ...this.dunya.kaydetSavas().map(s => [s[0], s[1]])] }; }
   dunyaYolla() { this.herkese(this.dunyaMesaji()); }
   cuzdan(o, alinan) { if (o.u) this.yolla(o, { t: 'cuzdan', para: o.para, ok: o.ok, asker: o.asker, kilicli: o.kilicli, gelisim: o.gelisim, gelirKalan: kalan(this.gelirBitis), alinan }); }
   /* ---- Kurulum ve sırayla devlet seçme ---- */
@@ -82,24 +82,27 @@ class Oda {
   saldir(o, m) {
     if (this.asama !== 'oyun' || o.elendi) return; if (this.savasi(o)) return this.hata(o, 'savastasin'); const d = this.dunya, k = d.kale.get(m.k);
     if (k && [...this.savaslar.values()].some(w => w.o.u === k.sahip && w.k.sahip === o.u)) return this.hata(o, 'saldiriyor');
-    if (!k || !d.ulasir(k, o.u)) return this.hata(o, 'uzak'); if (d.mesgul(k)) return this.hata(o, 'kilitli'); const sav = this.sahip(k.sahip); if (sav && sav.koruma > simdi()) return this.hata(o, 'koruma'); if (o.ok < 1) return this.hata(o, 'okYok');
-    const p = d.plan(k, o.asker), w = { id: ++this.savasNo, o, k, p, ok: Math.min(o.ok, p.hak), kaynak: k.komsu.find(n => n.k.sahip === o.u).k, kay: d.kaybedilecek(k, o.u), bas: simdi() };
-    d.kilit.add(k); this.savaslar.set(w.id, w); w.z = this.sonra(AYAR.savasSn, () => this.bitir(w, false, 0)); o.koruma = 0; this.yolla(o, this.savasMesaji(w)); this.yolla(sav, { t: 'saldiriHaber', o: o.id, k: k.id }); this.durum(); this.dunyaYolla();
+    if (k && d.mesgul(k)) return this.hata(o, 'kilitli'); if (!k || !d.ulasir(k, o.u)) return this.hata(o, 'uzak'); const sav = this.sahip(k.sahip); if (sav && sav.koruma > simdi()) return this.hata(o, 'koruma'); if (o.ok < 1) return this.hata(o, 'okYok');
+    const kay = d.kaybedilecek(k, o.u); if (kay && d.mesgul(kay)) return this.hata(o, 'kayKilitli'); // vereceği kale başka bir savaşta
+    const p = d.plan(k, o.asker), w = { id: ++this.savasNo, o, k, p, ok: Math.min(o.ok, p.hak), kaynak: k.komsu.find(n => n.k.sahip === o.u).k, kay, bas: simdi() };
+    d.kilit.add(k); if (kay) d.kilit.add(kay); this.savaslar.set(w.id, w); w.z = this.sonra(AYAR.savasSn, () => this.bitir(w, false, 0)); o.koruma = 0; this.yolla(o, this.savasMesaji(w)); this.yolla(sav, { t: 'saldiriHaber', o: o.id, k: k.id }); this.durum(); this.dunyaYolla();
   }
+  /** Savaş bitti ya da düştü: iki kale de yeniden saldırıya açılır. */
+  cozul(w) { this.dur(w.z); this.savaslar.delete(w.id); this.dunya.kilit.delete(w.k); this.dunya.kilit.delete(w.kay); }
   savasMesaji(w) { return { t: 'savas', id: w.id, k: w.k.id, p: w.p, ok: w.ok, kay: w.kay?.id ?? null }; }
   /** Saldıranın bildirdiği sonuç; olamayacak kadar hızlı kazanılan savaş sayılmaz. */
   sonuc(o, m) {
     const w = this.savasi(o); if (!w || m.id !== w.id) return; o.ok -= tam(m.atilan, Math.min(o.ok, w.ok));
-    this.bitir(w, m.kazandi === true && simdi() - w.bas > w.p.asker * 250, tam(m.vurulan, w.p.asker));
+    this.bitir(w, m.kazandi === true && simdi() - w.bas > w.p.asker * 250, tam(m.vurulan, w.p.asker), tam(m.dusen, o.asker));
   }
-  bitir(w, kazandi, vurulan) {
-    const { o, k, p } = w, d = this.dunya, eski = k.sahip, sav = this.sahip(eski); let giden = null, okcu = 0; this.dur(w.z); this.savaslar.delete(w.id); d.kilit.delete(k);
-    if (!o.u.kaleler.size) kazandi = false; const para = kazandi ? p.odul : K.teselli(vurulan); o.para += para;
+  bitir(w, kazandi, vurulan, dusen = 0) {
+    const { o, k, p } = w, d = this.dunya, eski = k.sahip, sav = this.sahip(eski); let giden = null, okcu = 0; this.cozul(w);
+    if (!o.u.kaleler.size) kazandi = false; if (!kazandi) dusen += K.yenilgideOlen(o.asker - dusen); o.asker -= dusen; const para = kazandi ? p.odul : K.teselli(vurulan); o.para += para;
     if (kazandi) { d.aktar(k, o.u, K.ALINAN_ASKER); if (!eski.kaleler.size) o.asker += okcu = K.askerSayisi(eski.ilkSayi); if (sav) sav.koruma = simdi() + AYAR.korumaSn * 1000; }
-    else { d.eksilt(k, vurulan); giden = d.kaybedilecek(k, o.u); if (giden && d.kilit.has(giden)) giden = null; if (giden) d.aktar(giden, eski, K.ALINAN_ASKER); }
+    else { d.eksilt(k, vurulan); giden = o.u.kaleler.size > 1 && w.kay?.sahip === o.u ? w.kay : null; if (giden) d.aktar(giden, eski, K.ALINAN_ASKER); }
     if (o.ok < K.OK_DESTEK && o.para < K.OK_PAKET[0].fiyat) o.ok = K.OK_DESTEK;
-    for (const x of this.oyuncular.values()) if (x.u && !x.elendi && !x.u.kaleler.size) { x.elendi = true; const y = this.savasi(x); if (y) { this.dur(y.z); this.savaslar.delete(y.id); d.kilit.delete(y.k); this.yolla(x, { t: 'savasIptal' }); } }
-    this.herkese({ t: 'savasBitti', o: o.id, sav: sav?.id ?? null, eski: eski.k, k: k.id, kazandi, giden: giden?.id ?? null, para, okcu }); this.cuzdan(o); this.durum(); this.dunyaYolla(); this.sonBak();
+    for (const x of this.oyuncular.values()) if (x.u && !x.elendi && !x.u.kaleler.size) { x.elendi = true; const y = this.savasi(x); if (y) { this.cozul(y); this.yolla(x, { t: 'savasIptal' }); } }
+    this.herkese({ t: 'savasBitti', o: o.id, sav: sav?.id ?? null, eski: eski.k, k: k.id, kazandi, giden: giden?.id ?? null, para, okcu, dusen }); this.cuzdan(o); this.durum(); this.dunyaYolla(); this.sonBak();
   }
   sonBak() { if (this.asama === 'oyun' && [...this.oyuncular.values()].filter(o => !o.elendi && !o.gitti).length < 2) this.bitti(); }
   bitti() { if (this.asama !== 'oyun') return; this.dur(this.bitZ); clearInterval(this.tikZ); for (const w of this.savaslar.values()) this.dur(w.z); this.savaslar.clear(); this.asama = 'bitti'; this.durum(); }
@@ -109,6 +112,7 @@ class Oda {
     if (m.ne === 'ok') { const p = K.OK_PAKET[m.i === 1 ? 1 : 0]; if (!ode(p.fiyat)) return; o.ok += p.adet; if (w) w.ok += p.adet; alinan = { ok: p.adet }; }
     else if (m.ne === 'gelisim') { if (!Object.hasOwn(K.GELISIM, m.k) || o.gelisim[m.k] >= K.DUZEY_SINIRI || m.k.startsWith('asker') && !o.asker && !o.kilicli || !ode(K.fiyat(m.k, o.gelisim[m.k]))) return; o.gelisim[m.k]++; alinan = { gelisim: m.k }; }
     else if (m.ne === 'kilicli') { if (o.kilicli >= K.KILICLI_SINIRI || !ode(K.KILICLI_FIYAT)) return; o.kilicli++; alinan = { kilicli: 1 }; }
+    else if (m.ne === 'okcu') { if (o.asker >= K.OKCU_SINIRI || !ode(K.OKCU_FIYAT)) return; o.asker++; alinan = { okcu: 1 }; }
     else if (m.ne === 'garnizon') { const k = this.dunya.kale.get(m.k); if (k?.sahip !== o.u || this.dunya.kilit.has(k)) return this.hata(o, 'kilitli'); if (k.asker + K.EK_ASKER > K.GARNIZON_SINIRI || !ode(K.askerFiyat(k.asker))) return; k.asker += K.EK_ASKER; alinan = { garnizon: k.id }; this.dunyaYolla(); }
     if (alinan) this.cuzdan(o, alinan);
   }
