@@ -158,3 +158,5 @@ button,.dugmeA{transition:translate .08s}
 .kutlama{border:0;margin:auto;width:min(360px,calc(100% - 40px));padding:26px 22px 24px;border-radius:26px;text-align:center;color:#fff;background:radial-gradient(80% 60% at 50% 25%,#2aa5c9,var(--koyu));box-shadow:0 0 0 4px var(--altin)}.kutlama::backdrop{background:rgb(4 19 31/.75)}.kutlama[open]{display:grid;justify-items:center;gap:12px}.kutlama h2{font-size:32px}.kutlama p{font-size:18px}.kutlama button{width:100%;min-height:56px;font-size:20px}
 @media(prefers-reduced-motion:no-preference){.kutlama .rutbe{animation:gel .5s cubic-bezier(.2,1.6,.4,1)}@keyframes gel{from{scale:.3;rotate:-25deg}}}
 [data-iki]{position:relative;overflow:hidden}.sure{position:absolute;left:0;right:0;bottom:0;height:6px;background:var(--altin);transform-origin:left;animation:azal linear forwards}.dur .sure{animation-play-state:paused}
+#giris h1{font-size:clamp(72px,25vw,132px)}#giris h1 em{margin-top:.08em;font-size:.72em}
+@media(max-height:700px){#giris h1{font-size:clamp(56px,19vw,92px)}}@media(max-height:560px){#giris h1{font-size:clamp(48px,11vw,92px)}}

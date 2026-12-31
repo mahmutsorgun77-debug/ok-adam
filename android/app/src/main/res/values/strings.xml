@@ -1,7 +1,7 @@
 <?xml version='1.0' encoding='utf-8'?>
 <resources>
-    <string name="app_name">Toprak Kapmaca: Ok Savaşı</string>
-    <string name="title_activity_main">Toprak Kapmaca: Ok Savaşı</string>
+    <string name="app_name">Ok Adam</string>
+    <string name="title_activity_main">Ok Adam</string>
     <string name="package_name">com.toprakkapmaca.oksavasi</string>
     <string name="custom_url_scheme">com.toprakkapmaca.oksavasi</string>
     <!-- Google deneme kimliği. Yayından önce AdMob uygulama kimliğinle değiştir. -->

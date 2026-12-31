@@ -1,4 +1,4 @@
-# Toprak Kapmaca: Ok Savaşı
+# Ok Adam
 
 Dört çağdan birinde bir devlet seçip Avrupa, Asya ve Ortadoğu'daki şehir kalelerini çöp adam okçularla fethettiğin mobil oyun. Tek kod (`www/`) tarayıcıda, Android'de ve iOS'ta çalışır.
 

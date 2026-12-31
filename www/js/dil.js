@@ -1,7 +1,7 @@
 // Bütün metinler. Yeni dil eklemek için aynı anahtarlarla bir blok daha ekle.
 const M = {
   tr: {
-    ad: 'Toprak Kapmaca: Ok Savaşı', ad1: 'Toprak Kapmaca', ad2: 'Ok Savaşı', oyna: 'Oyna', devam: 'Devam et', yeni: 'Yeni oyun', ayarlar: 'Ayarlar', kurallar: 'Nasıl oynanır', kuralKisa: 'Yardım', geri: 'Geri', menu: 'Ana menü',
+    ad: 'Ok Adam', ad1: 'Ok', ad2: 'Adam', oyna: 'Oyna', devam: 'Devam et', yeni: 'Yeni oyun', ayarlar: 'Ayarlar', kurallar: 'Nasıl oynanır', kuralKisa: 'Yardım', geri: 'Geri', menu: 'Ana menü',
     ses: 'Ses', titresim: 'Titreşim', dil: 'Dil', hata: 'Harita açılamadı. Sayfayı yenile.',
     ara: 'Ülke ara', yok: 'Bu adla ülke yok.', ileBasla: '{0} ile başla', eskiSil: 'Çağ ya da ülke değiştirince her şey sıfırdan başlar.', adaSirala: 'Ada göre', alanaSirala: 'Büyüklüğe göre',
     yakinlas: 'Yakınlaş', uzaklas: 'Uzaklaş', evim: 'Toprağıma git', para: 'Paran', ordu: 'Okçu sayın',
@@ -40,7 +40,7 @@ const M = {
     deniz: ['Atlas Okyanusu', 'Güney Atlantik', 'Hint Okyanusu', 'Büyük Okyanus', 'Akdeniz', 'Karadeniz', 'Hazar Denizi', 'Kuzey Denizi', 'Umman Denizi', 'Bengal Körfezi', 'Meksika Körfezi', 'Güney Pasifik', 'Ege'],
   },
   en: {
-    ad: 'Land Grab: Arrow War', ad1: 'Land Grab', ad2: 'Arrow War', oyna: 'Play', devam: 'Continue', yeni: 'New game', ayarlar: 'Settings', kurallar: 'How to play', kuralKisa: 'Help', geri: 'Back', menu: 'Main menu',
+    ad: 'Ok Adam', ad1: 'Ok', ad2: 'Adam', oyna: 'Play', devam: 'Continue', yeni: 'New game', ayarlar: 'Settings', kurallar: 'How to play', kuralKisa: 'Help', geri: 'Back', menu: 'Main menu',
     ses: 'Sound', titresim: 'Vibration', dil: 'Language', hata: 'The map did not open. Reload the page.',
     ara: 'Search countries', yok: 'No country by that name.', ileBasla: 'Start as {0}', eskiSil: 'Changing age or country starts everything from zero.', adaSirala: 'By name', alanaSirala: 'By size',
     yakinlas: 'Zoom in', uzaklas: 'Zoom out', evim: 'Go to my land', para: 'Your money', ordu: 'Your archers',

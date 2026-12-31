@@ -1,4 +1,4 @@
-# Ok Adam (Toprak Kapmaca: Ok Savaşı)
+# Ok Adam
 
 Çöp adam okçularla kale fethetme oyunu. Bir çağ ve devlet seç, haritadan kaleye saldır, yayı parmağınla çekip bırakarak ok at.
 
