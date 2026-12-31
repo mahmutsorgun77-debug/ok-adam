@@ -22,16 +22,15 @@ Dört çağdan birinde bir devlet seçip Avrupa, Asya ve Ortadoğu'daki şehir k
 
 Ekran `www/oda.html` ve `www/js/oda.js`, kurallar `sunucu/oda.mjs` (süreler ve başlangıç parası `AYAR` içinde). `npm start` oda sunucusunu da açar; aynı Wi-Fi'daki telefonlar katılabilir. Odalar bellekte tutulur, sunucu kapanınca silinir.
 
-İnternetten ve telefondaki uygulamadan oynamak için `tools/serve.mjs` sürekli açık bir sunucuda çalışmalı (Node 20+, `npm ci && npm start`, HTTPS) ve adresi `www/js/sunucu.js` içindeki `SUNUCU` alanına yazılmalı.
+İnternette oda sunucusu ve genel sıra Cloudflare'de çalışır (`sunucu/worker.mjs`, ayar `wrangler.jsonc`). Cloudflare, GitHub'daki `main` dalına her gönderimde yeni sürümü kendisi yayınlar (`npx wrangler deploy`); o anda açık olan odalar kapanır, sıralama kalır. Adres değişirse `www/js/sunucu.js` içindeki `SUNUCU` da değişmeli. GitHub sayfasının adresi değişirse `sunucu/worker.mjs` içindeki `DIS` listesine eklenmeli.
 
 ## Görevler, rütbeler ve genel sıra
 
 - Bütün sayılar `www/js/profil.js` başında: rütbe eşikleri, günlük ödüller, görevler, başarımlar, reklam ödülleri ve görünüm fiyatları.
 - Profil (şan, rütbe, başarım, görünüm) telefonda ayrı saklanır; yeni oyun başlatmak silmez.
-- Genel sıra `sunucu/sira.mjs` ile çalışır ve `veri/siralama.json` dosyasına yazılır. Bütün oyuncuların aynı listeyi görmesi için sunucu internette olmalı ve adresi `www/js/sunucu.js` içindeki `SUNUCU` alanına yazılmalı. Bu dosyayı yedekle.
+- Genel sıranın kuralları `sunucu/sira.mjs` içinde. İnternette Cloudflare veritabanında, bilgisayardaki sunucuda `veri/siralama.json` dosyasında tutulur; ikisi ayrı listelerdir.
 - Sunucuya yalnızca oyuncunun yazdığı takma ad, şanı ve rastgele bir kimlik gider. Mağazalardaki veri güvenliği formunda bunu belirt.
 - Şan telefonda hesaplanır; sunucu olağan dışı artışları sınırlar ama hileyi tümüyle önlemez. Uygunsuz adlar için süzgeç yoktur.
-- Sunucu bir vekil (proxy) arkasındaysa istek sınırı bütün oyuncuları tek adres sayar; `tools/serve.mjs` içindeki `remoteAddress` buna göre değiştirilmeli.
 
 ## Uygulama paketleri
 

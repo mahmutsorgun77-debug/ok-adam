@@ -1,9 +1,12 @@
 // Arkadaş odasının kuralları. Ağdan bağımsızdır: her bağlantı yalnızca gonder(mesaj) ve kapat() verir.
 // Savaşı yalnızca saldıran, kendi ekranında kalenin askerlerine karşı oynar; sonucu bildirir, haritayı ve parayı sunucu yönetir.
-import fs from 'node:fs'; import { randomInt, randomUUID } from 'node:crypto'; import { createRequire } from 'node:module';
-globalThis.ClipperLib ??= createRequire(import.meta.url)('clipper-lib');
-const { Dunya } = await import('../www/js/dunya.js'), { CAGLAR } = await import('../www/js/cag.js'), K = await import('../www/js/kurallar.js');
-const veri = JSON.parse(fs.readFileSync(new URL('../www/data/kaleler.json', import.meta.url)));
+// Bilgisayarda tools/serve.mjs, Cloudflare'de sunucu/worker.mjs çalıştırır.
+import './clipper.mjs'; // dunya.js'ten önce yüklenmeli
+import { Dunya } from '../www/js/dunya.js'; import { CAGLAR } from '../www/js/cag.js'; import * as K from '../www/js/kurallar.js';
+let veri;
+/** Sunucu açılırken bir kez: www/data/kaleler.json */
+export const hazirla = v => { veri = v; };
+const randomUUID = () => crypto.randomUUID(), randomInt = n => { const a = new Uint32Array(1), ust = Math.floor(2 ** 32 / n) * n; do crypto.getRandomValues(a); while (a[0] >= ust); return a[0] % n; };
 
 export const AYAR = { enCok: 6, secSn: 45, oyunDk: 30, korumaSn: 30, savasSn: 600, kopukSn: 60, gelirSn: 120, para: 100, bosDk: 10, odaSiniri: 200 };
 const RENK = ['#e3142b', '#1d6fd1', '#f08a00', '#7c3fc4', '#1c8c4a', '#d1318f'], HARF = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';

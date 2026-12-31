@@ -1,0 +1,10 @@
+// Cloudflare ayarı: www dosya olarak sunulur (ücretsiz), çalışan kod yalnızca arkadaş odaları ve genel sıradır (sunucu/worker.mjs).
+{
+  "name": "ok-adam",
+  "main": "sunucu/worker.mjs",
+  "compatibility_date": "2026-10-01",
+  "assets": { "directory": "./www", "binding": "ASSETS" },
+  "durable_objects": { "bindings": [{ "name": "ODALAR", "class_name": "OdaSunucusu" }, { "name": "SIRA", "class_name": "SiraSunucusu" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["OdaSunucusu", "SiraSunucusu"] }],
+  "observability": { "enabled": true }
+}

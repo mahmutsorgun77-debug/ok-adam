@@ -17,6 +17,21 @@ jobs:
       - run: npm test
       - uses: actions/upload-artifact@v4
         with: { name: toprak-kapmaca-ok-savasi-web, path: www }
+  # Oda sunucusunu Cloudflare'in çalışma ortamında açıp iki oyuncuyla dener
+  cloudflare:
+    needs: web
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - run: |
+          npx --yes wrangler@4.177.0 dev --port 8787 > wrangler.log 2>&1 &
+          for i in $(seq 60); do curl -sf http://localhost:8787/oda-durum && break; sleep 1; done
+          node test/oda-canli.mjs http://localhost:8787 sira || { cat wrangler.log; exit 1; }
+          curl -sfL 'http://localhost:8787/oda.html?oda=ABCDE' -w '%{url_effective}' | grep -q 'oda=ABCDE'
+        env: { WRANGLER_SEND_METRICS: 'false' }
   android:
     needs: web
     runs-on: ubuntu-latest

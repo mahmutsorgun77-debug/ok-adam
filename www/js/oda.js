@@ -14,7 +14,7 @@ import { PARA, OK } from './simge.js';
 import { marketHTML, gosterge } from './ortak.js';
 import { profil, rutbeNo, olay, sanEkle, kaleSani } from './profil.js';
 import { rozet } from './vitrin.js';
-import { odaVar, odaAdresi, SUNUCU } from './sunucu.js';
+import { odaVar, odaAdresi, davetAdresi, EV_AGI } from './sunucu.js';
 
 const $ = i => document.getElementById(i), AD = 'toprak-ok-savasi-ad', OTURUM = 'toprak-ok-savasi-oda';
 const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`), sayi = n => n.toLocaleString(yer(), { maximumFractionDigits: 0 });
@@ -80,8 +80,8 @@ function dunyaKur() {
 function dunyaYaz(m) { dunya.yukle(m.kale); dunya.savaslar = m.savas.map(([a, b]) => { const k = dunya.kale.get(a), h = dunya.kale.get(b); return { k, d: h }; }); harita.iste(); ust(); tazele(); }
 function tazele() { if (acikKale && !$('panel').hidden && !ekran) kalePanel(acikKale, true); }
 function bekleCiz() {
-  const kurucu = d.kurucu === ben, yerel = ['localhost', '127.0.0.1'].includes(location.hostname); $('kodYaz').textContent = d.kod; $('davetKutu').hidden = !!SUNUCU; $('davetM').textContent = t(SUNUCU ? 'davetKod' : 'davetM');
-  $('davet').value = `${yerel && adres[0] ? adres[0] : location.origin}${location.pathname}?oda=${d.kod}`; $('kisi').textContent = t('odaKisi', d.oyuncular.length);
+  const kurucu = d.kurucu === ben; $('kodYaz').textContent = d.kod; $('davetM').textContent = t(EV_AGI ? 'davetM' : 'davetKod');
+  $('davet').value = davetAdresi(d.kod, adres[0]); $('kisi').textContent = t('odaKisi', d.oyuncular.length);
   $('oyuncular').innerHTML = d.oyuncular.map(o => `<li><i class="nokta" style="--r:${o.renk}"></i>${rozet(o.rutbe ?? 0)}${esc(o.ad)}${o.id === ben ? ` (${t('sen')})` : ''}<small>${o.id === d.kurucu ? t('kurucu') : o.bagli ? '' : t('kopuk')}</small></li>`).join('');
   $('odaCag').innerHTML = CAGLAR.map(c => `<option value="${c.k}"${c.k === d.cag ? ' selected' : ''}>${t('cagAd')[c.k]}</option>`).join(''); $('odaCag').disabled = !kurucu;
   const az = d.oyuncular.filter(o => o.bagli).length < 2; $('baslat').hidden = !kurucu; $('baslat').disabled = az; $('bekleM').textContent = t(kurucu ? az ? 'odaAz' : 'odaHazir' : 'odaBekle');
@@ -163,6 +163,7 @@ async function ac() {
   $('gruplar').onclick = e => { const g = s => e.target.closest(s); if (g('[data-al]')) yolla({ t: 'al', ne: 'gelisim', k: g('[data-al]').dataset.al }); if (g('[data-ok]')) yolla({ t: 'al', ne: 'ok', i: +g('[data-ok]').dataset.ok }); if (g('#kilicliAl')) yolla({ t: 'al', ne: 'kilicli' }); };
   $('kilicB').onclick = () => ekran?.motor.cagir(); $('molaD').onclick = $('okS').onclick = () => durdur(true); $('molaMarket').onclick = () => marketAc(true); $('surdur').onclick = () => durdur(false);
   addEventListener('visibilitychange', () => { if (document.hidden) durdur(true); }); addEventListener('keydown', e => { if (e.key === 'Escape' && ekran) $('gelistir').hidden ? durdur(!ekran.durdu) : marketAc(false); });
+  setInterval(() => { if (ws?.readyState === 1) ws.send('{"t":"yokla"}'); }, 20000); // sunucu uzun süre sesi çıkmayanı kopmuş sayar
   setInterval(() => { if (d && dunya && d.asama !== 'bekle') ust(); }, 1000); document.fonts?.ready.then(() => { if (harita) { harita.tk = null; harita.iste(); } }); if (oturum) baglan({ t: 'don', ...oturum });
 }
 ac().catch(e => { console.error(e); ipucu(t('hata'), 9000); });
