@@ -52,7 +52,7 @@ let savasGuc = 0, bekleyen = null; // harita kurulmadan gelen dünya
 function isle(m) {
   if (m.t === 'giris') { ben = m.id; oturumYaz({ kod: m.kod, anahtar: m.anahtar }); }
   else if (m.t === 'durum') { d = m; alinma = an(); durumCiz(); }
-  else if (m.t === 'dunya') { if (kurulu === d?.oyunNo) dunyaYaz(m); else bekleyen = m; }
+  else if (m.t === 'dunya') { if (kurulu && kurulu === d?.oyunNo) dunyaYaz(m); else bekleyen = m; }
   else if (m.t === 'cuzdan') { const eski = cuzdan; cuzdan = m; gelirBitis = an() + m.gelirKalan; if (m.alinan) alindi(m.alinan); else if (eski && !ekran && m.para > eski.para && $('panel').hidden) cal('para'); if (!$('gelistir').hidden) marketCiz(); if (ekran) molaYaz(); ust(); tazele(); }
   else if (m.t === 'savas') savasAc(m);
   else if (m.t === 'savasIptal') { savasKapat(); $('gelistir').hidden = true; goster('harita'); }
