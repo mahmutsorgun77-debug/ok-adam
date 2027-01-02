@@ -104,3 +104,8 @@ test('sıralama kaydını yalnızca sahibi siler, silinen kayıt dosyada da kalm
     const y = await s.sor({ kimlik: a, ad: 'Bir', san: 500, sil: true }); assert.deepEqual([y.silindi, y.toplam, y.ben, y.ust.length], [true, 0, null, 0]); s.yaz(); assert.equal(new Sira(dosya).m.size, 0);
   } finally { clearTimeout(s.z); fs.rmSync(d, { recursive: true }); }
 });
+test('uygunsuz takma ad gizlenir, olağan adlar geçer', async () => {
+  const { adDuzelt } = await import('../sunucu/oda.mjs');
+  for (const a of ['FuCk', 'f.u.c.k', 'fuuuck', 'Orospu', '0r0spu', 'SİKTİR', 'am k'.replace(' ', ''), 'piç', 'h1tler', 'ХУЙ', '傻逼']) assert.equal(adDuzelt(a), 'Player', a);
+  for (const a of ['Mahmut', 'Amina', 'Nazik', 'Işık', 'Dickens', 'Sıkı Okçu', 'Pic Nic', 'Übermut', 'Иван', '李雷', 'Bahadır 53', 'Anna', 'Essex', 'Assassin']) assert.equal(adDuzelt(a), a, a);
+});

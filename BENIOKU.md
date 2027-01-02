@@ -42,11 +42,11 @@ Play Store'a yüklemeden önce iki şart var: yeni uygulamalar Android 16'yı (A
 
 ## Reklam
 
-Oyun şu an Google'ın deneme reklamlarını kullanır; bunlar para kazandırmaz. Tarayıcıda yerine beş saniyelik bir deneme ekranı çıkar.
+iPhone uygulaması gerçek AdMob reklamlarını kullanır. Android'in kimliği henüz yok, orada Google'ın deneme reklamları gösterilir. Tarayıcıda yerine beş saniyelik bir deneme ekranı çıkar.
 
 1. https://admob.google.com adresinde hesap aç, Android ve iOS için birer uygulama ekle.
 2. Her uygulamada bir "Ödüllü" reklam birimi oluştur.
-3. Reklam birimi kimliklerini (içinde `/` olan) `www/js/magaza.js` dosyasının başındaki `REKLAM` alanına yaz, `DENEME_REKLAMI` değerini `false` yap.
+3. Reklam birimi kimliklerini (içinde `/` olan) `www/js/magaza.js` dosyasının başındaki `REKLAM` alanına yaz; boş kalan sistemde deneme reklamları sürer.
 4. Uygulama kimliklerini (içinde `~` olan) Android için `android/app/src/main/res/values/strings.xml` içindeki `admob_app_id`, iOS için `ios/App/App/Info.plist` içindeki `GADApplicationIdentifier` alanına yaz.
 5. AdMob'da "Gizlilik ve mesajlaşma" bölümünden Avrupa için izin mesajı oluştur.
 6. `npx cap sync` çalıştır.

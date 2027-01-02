@@ -1,5 +1,5 @@
 // İnternet varken güncel dosya, yokken son kaydedilen dosya.
-const ON = 'toprak-ok-savasi-', AD = ON + '23';
+const ON = 'toprak-ok-savasi-', AD = ON + '24';
 self.addEventListener('install', e => { self.skipWaiting(); e.waitUntil(caches.open(AD).then(c => c.addAll(['./', 'stil.css', 'savas.css', 'oda.html', 'gizlilik.html', 'oda.css', 'ikon.svg', 'data/kaleler.json', 'data/bayraklar.json', 'vendor/clipper.js', ...['ana', 'harita', 'toprak', 'dil', 'ses', 'susler', 'bayraklar', 'kurallar', 'savas-motor', 'figur', 'savas', 'cizim', 'cag', 'dunya', 'tahmin', 'magaza', 'ortak', 'simge', 'sunucu', 'oda', 'profil', 'vitrin', 'dokunma', 'dil-de', 'dil-ru', 'dil-zh', 'yerler'].map(x => `js/${x}.js`)]))); });
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(l => Promise.all(l.filter(x => x.startsWith(ON) && x !== AD).map(x => caches.delete(x)))).then(() => self.clients.claim())));
 self.addEventListener('fetch', e => { if (e.request.method !== 'GET' || e.request.url.endsWith('/oda-durum')) return; e.respondWith(fetch(e.request).then(y => { if (y.ok) { const k = y.clone(); caches.open(AD).then(c => c.put(e.request, k)); } return y; }).catch(() => caches.match(e.request))); });

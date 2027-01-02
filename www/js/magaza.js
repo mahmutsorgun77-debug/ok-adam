@@ -2,12 +2,8 @@
 import { t } from './dil.js';
 
 /* ---- Yayına çıkmadan önce doldurulacak yer ---- */
-/** true iken Google'ın deneme reklamları gösterilir. Mağazaya göndermeden önce false yap ve kendi kimliklerini yaz. */
-export const DENEME_REKLAMI = true;
-const REKLAM = { // AdMob > Uygulama > Reklam birimleri > Ödüllü
-  android: 'BURAYA_ANDROID_ODULLU_REKLAM_BIRIMI',
-  ios: 'BURAYA_IOS_ODULLU_REKLAM_BIRIMI',
-};
+/** AdMob > Uygulama > Reklam birimleri > Ödüllü. Kimliği boş olan sistemde Google'ın deneme reklamları gösterilir. */
+const REKLAM = { android: '', ios: 'ca-app-pub-5348672044478854/3294257336' };
 /** Google Play Console ve App Store Connect'te aynı kimliklerle "tüketilebilir" ürün açılmalı. */
 export const PAKETLER = [{ id: 'coin_500', adet: 500 }, { id: 'coin_1500', adet: 1500 }, { id: 'coin_4000', adet: 4000 }, { id: 'coin_10000', adet: 10000 }];
 
@@ -17,6 +13,7 @@ const YEREL = ['localhost', '127.0.0.1'].includes(globalThis.location?.hostname)
 export const reklamVar = () => !UYGULAMA || !!AdMob;
 
 /* ---- Reklam ---- */
+export const DENEME_REKLAMI = !REKLAM[SISTEM];
 let hazirlik = null, dolu = false;
 const bekle = (s, ms) => Promise.race([s, new Promise((_, r) => setTimeout(() => r(new Error('süre doldu')), ms))]);
 async function yukle() { if (dolu) return; await bekle(AdMob.prepareRewardVideoAd({ adId: DENEME_REKLAMI ? GOOGLE_DENEME[SISTEM] : REKLAM[SISTEM], isTesting: DENEME_REKLAMI, npa: true }), 15000); dolu = true; }

@@ -3,6 +3,7 @@
 // Bilgisayarda tools/serve.mjs, Cloudflare'de sunucu/worker.mjs çalıştırır.
 import './clipper.mjs'; // dunya.js'ten önce yüklenmeli
 import { Dunya } from '../www/js/dunya.js'; import { CAGLAR } from '../www/js/cag.js'; import * as K from '../www/js/kurallar.js';
+import { kotuAd } from './ad-suz.mjs';
 let veri;
 /** Sunucu açılırken bir kez: www/data/kaleler.json */
 export const hazirla = v => { veri = v; };
@@ -11,7 +12,8 @@ const randomUUID = () => crypto.randomUUID(), randomInt = n => { const a = new U
 export const AYAR = { enCok: 6, secSn: 45, oyunDk: 30, korumaSn: 30, savasSn: 600, kopukSn: 60, gelirSn: 120, para: 100, bosDk: 10, odaSiniri: 200 };
 const RENK = ['#e3142b', '#1d6fd1', '#f08a00', '#7c3fc4', '#1c8c4a', '#d1318f'], HARF = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 const simdi = () => Date.now(), kalan = z => Math.max(0, z - simdi()), tam = (x, enCok) => Number.isFinite(x) ? Math.min(enCok, Math.max(0, Math.round(x))) : 0;
-export const adDuzelt = s => typeof s === 'string' ? [...s.replace(/[\p{C}\s]+/gu, ' ').trim()].slice(0, 16).join('') : '';
+/** Boşlukları toplar, 16 harfe keser; uygunsuz adın yerine "Player" yazar. */
+export const adDuzelt = s => { const ad = typeof s === 'string' ? [...s.replace(/[\p{C}\s]+/gu, ' ').trim()].slice(0, 16).join('') : ''; return ad && kotuAd(ad) ? 'Player' : ad; };
 
 class Oda {
   constructor(kod, sil) {
