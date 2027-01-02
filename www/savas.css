@@ -78,6 +78,7 @@ html,body{touch-action:none;-webkit-touch-callout:none}
 #gizlilikS[hidden]{display:none}.satir b .para{vertical-align:-4px}.oklar small.tam{font-size:15px;color:var(--soluk)}
 
 /* Kılıçlı çağırma ve arkadaş düğmesi */
+#canB{position:absolute;right:max(12px,env(safe-area-inset-right,0px));bottom:calc(14px + var(--dip));display:flex;align-items:center;gap:8px;min-height:56px;background:#1f8f4a;color:#fff;font-size:17px;box-shadow:0 4px 0 #125c2e}#canB:disabled{background:var(--murekkep);box-shadow:none;opacity:.7}#canB[hidden]{display:none}#canB svg{pointer-events:none}@media (orientation:portrait){#canB{bottom:calc(84px + var(--dip))}}
 #kilicB{position:absolute;left:max(12px,env(safe-area-inset-left,0px));bottom:calc(14px + var(--dip));display:flex;align-items:center;gap:8px;min-height:56px;background:var(--al);color:#fff;font-size:17px;box-shadow:0 4px 0 var(--alkoyu)}#kilicB:disabled{background:var(--murekkep);box-shadow:none;opacity:.7}#kilicB[hidden],.dugmeA[hidden]{display:none}#kilicB svg{pointer-events:none}
 .dugmeA{position:relative;display:grid;place-items:center;width:min(400px,100%);min-height:54px;margin-top:-10px;border-radius:12px;background:var(--sari);color:var(--murekkep);font-weight:700;font-size:20px;text-decoration:none;box-shadow:0 4px 0 #6b3a14}
 .kalanSn{display:flex;align-items:center;gap:12px;font-weight:800;font-size:22px;line-height:1}.kalanSn i{flex:1;height:10px;border-radius:5px;background:var(--ince);overflow:hidden}.kalanSn u{display:block;height:100%;background:var(--al);transform-origin:left;animation:azal linear forwards}.kalanSn.dur u{animation-play-state:paused}@keyframes azal{to{transform:scaleX(0)}}
@@ -160,3 +161,16 @@ button,.dugmeA{transition:translate .08s}
 [data-iki]{position:relative;overflow:hidden}.sure{position:absolute;left:0;right:0;bottom:0;height:6px;background:var(--altin);transform-origin:left;animation:azal linear forwards}.dur .sure{animation-play-state:paused}
 #giris h1{font-size:clamp(72px,25vw,132px)}#giris h1 em{margin-top:.08em;font-size:.72em}
 @media(max-height:700px){#giris h1{font-size:clamp(56px,19vw,92px)}}@media(max-height:560px){#giris h1{font-size:clamp(48px,11vw,92px)}}
+
+/* Enerji */
+#enerji{position:fixed;right:66px;top:calc(70px + var(--ust));display:flex;align-items:center;gap:4px;min-height:0;padding:6px 10px;border-radius:12px;background:var(--koyu);color:#fff;font-size:16px;line-height:1;font-variant-numeric:tabular-nums;box-shadow:0 3px 0 var(--golge),inset 0 0 0 1.5px rgb(255 255 255/.2)}#enerji::after{content:'';position:absolute;inset:-7px}#enerji svg{pointer-events:none}#enerji small{font-size:13px;font-weight:500;color:#cfeaf4}#enerji.bos{background:var(--al)}
+.simsek{color:var(--altin)}#enerji .simsek{width:17px;height:18px}#panel .ana .simsek{color:#fff}
+.enerjiler{display:grid;grid-template-columns:repeat(10,1fr);gap:4px}.enerjiler i{display:grid;place-items:center;aspect-ratio:3/4;max-height:52px;width:100%;border-radius:9px;background:#dbe7ee}.enerjiler .simsek{width:70%;color:#a9bfcd}.enerjiler .var{background:var(--koyu)}.enerjiler .var .simsek{color:var(--altin)}
+@media(max-height:480px){#enerji{right:auto;left:12px;top:calc(108px + var(--ust))}}
+
+/* Dokunma halkaları */
+.dokunus{position:fixed;z-index:99;width:0;height:0;pointer-events:none}
+.dokunus::before,.dokunus::after{content:'';position:absolute;left:-34px;top:-34px;width:68px;height:68px;border-radius:50%;box-sizing:border-box;border:4px solid #fff;box-shadow:0 0 0 2px rgb(11 42 64/.55),inset 0 0 0 2px rgb(11 42 64/.35);opacity:0;animation:halka .45s ease-out}
+.dokunus::after{border-color:var(--altin);animation-delay:.12s}
+@keyframes halka{from{transform:scale(.15);opacity:1}to{transform:scale(1);opacity:0}}
+@media(prefers-reduced-motion:reduce){.dokunus::before{animation-name:halkaSon}.dokunus::after{display:none}@keyframes halkaSon{from{opacity:.9}to{opacity:0}}}

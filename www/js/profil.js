@@ -24,7 +24,7 @@ export const BASARIM = [
   { s: 'seri', h: 7, para: 300, san: 150 }, { s: 'gorev', h: 30, para: 500, san: 300 }, { s: 'oda', h: 1, para: 200, san: 100 }, { s: 'dunya', h: 1, para: 5000, san: 5000 },
 ];
 /** Reklam karşılığı küçük ödüller, günde kaç kez. */
-export const REKLAM_ODUL = { ok: { adet: 15, hak: 5 }, para: { adet: 40, hak: 5 } };
+export const REKLAM_ODUL = { ok: { adet: 15, hak: 5 }, para: { adet: 40, hak: 5 }, enerji: { adet: 3, hak: 10 } };
 
 /** Yalnızca görünüştür, güç vermez. Oyun parasıyla bir kez alınır, hep kalır. rutbe: gereken rütbe. */
 export const GORUNUM = {

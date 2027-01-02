@@ -15,6 +15,7 @@ export function dalgalar(asker) {
   const n = asker <= 26 ? 1 : asker <= 54 ? 2 : 3, pay = [1, 1.3, 1.6].slice(0, n), t = pay.reduce((a, b) => a + b), l = pay.map(p => Math.round(asker * p / t));
   l[n - 1] += asker - l.reduce((a, b) => a + b); return l;
 }
+export const GELIS_HIZI = .92; // düşmanların yürüme hızı ve sıklığı; 1 iken biraz hızlı geliyorlardı
 export const BOLUM_ARTISI = 1.05; // her bölümde zorluğa eklenen
 /** Bir bölümdeki büyük asker ve komutan sayısı. */
 export const buyukler = (z, n) => z > 1.6 ? Math.floor(n / 6) : 0;
@@ -51,6 +52,14 @@ export const yatistirma = kuvvet => 30 + kuvvet * 2; // halkı parayla yatışt�
 /** Kaybedilen savaşı coinle tekrarlama: kalenin gücüne göre, en az 50; her tekrarda artar. */
 export const TEKRAR_SN = 5; // tekrar düğmeleri bu kadar görünür, sonra yenilgi işlenir
 export const tekrarFiyat = (guc, kacinci) => Math.max(50, Math.round(guc * .15) * 10) * (kacinci + 1);
+/* ---- Enerji ---- */
+/** Her saldırı bir enerji ister; savunma, isyan bastırma ve tekrar savaşma istemez. Zamanla birer birer dolar. */
+export const ENERJI_TAM = 10, ENERJI_SURE = 10; // en çok enerji; bir enerjinin dolma süresi (dakika)
+/** d: { enerji, enerjiAn }. enerjiAn: dolmakta olan enerjinin başladığı an, doluyken 0. Geçen sürenin enerjisini ekler. */
+export function enerjiDoldur(d, an) {
+  const s = ENERJI_SURE * 60000; if (d.enerji >= ENERJI_TAM) { d.enerjiAn = 0; return; } if (!(d.enerjiAn > 0) || d.enerjiAn > an) d.enerjiAn = an;
+  const n = Math.floor((an - d.enerjiAn) / s); d.enerji = Math.min(ENERJI_TAM, d.enerji + n); d.enerjiAn = d.enerji >= ENERJI_TAM ? 0 : d.enerjiAn + n * s;
+}
 export const ALINAN_ASKER = 10; // yeni alınan kaleye yerleşen asker
 /** Kaleye parayla asker ekleme. */
 export const EK_ASKER = 10, GARNIZON_SINIRI = 150;
@@ -66,6 +75,7 @@ export const DUZEY_SINIRI = 25;
 export const KILICLI_FIYAT = 1000, KILICLI_SINIRI = 5, KILICLI_CAN = 3, KILICLI_GUC = 5;
 /** Satın alınan okçu, ülke bitirince gelen okçuyla aynıdır. Savaşta ölen geri gelmez; savaş kaybedilirse sağ kalanların her biri bu olasılıkla ölür. */
 export const OKCU_FIYAT = 500, OKCU_SINIRI = 12, YENILGI_OLUM = .5;
+export const CAN_FIYAT = 100; // savaş sırasında bir okçunun canını doldurmak
 export const OKCU_YARA = 3; // okçuya gelen okun hasar çarpanı: 1 iken savaşta hiç ölmüyorlardı
 export const yenilgideOlen = (n, rnd = Math.random) => { let o = 0; for (let i = 0; i < n; i++) if (rnd() < YENILGI_OLUM) o++; return o; };
 /** Geliştirmeler: ilk değer, düzey başına çarpan, ilk fiyat. */

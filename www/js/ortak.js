@@ -1,7 +1,7 @@
 // Tek kişilik oyunun ve arkadaş odasının ortak parçaları: market satırları ve savaş göstergeleri.
 import { t, yer } from './dil.js';
-import { OK_PAKET, DUZEY_SINIRI, KILICLI_FIYAT, KILICLI_SINIRI, OKCU_FIYAT, OKCU_SINIRI, deger, fiyat } from './kurallar.js';
-import { PARA, OK, KILIC, ADAM } from './simge.js';
+import { OK_PAKET, DUZEY_SINIRI, KILICLI_FIYAT, KILICLI_SINIRI, OKCU_FIYAT, OKCU_SINIRI, CAN_FIYAT, deger, fiyat } from './kurallar.js';
+import { PARA, OK, KILIC, ADAM, KALP } from './simge.js';
 const sayi = n => n.toLocaleString(yer(), { maximumFractionDigits: 0 }), $ = i => document.getElementById(i);
 const kilitli = (d, k) => k.startsWith('asker') && !d.asker && !d.kilicli; // güçlenecek asker yok
 export const alinir = (d, k) => d.gelisim[k] < DUZEY_SINIRI && d.para >= fiyat(k, d.gelisim[k]) && !kilitli(d, k);
@@ -16,11 +16,12 @@ export function marketHTML(d, okVar) {
 }
 /** Savaş göstergelerini yalnızca değişince yazan işlev verir. */
 export function gosterge(bolum) {
-  let son = '', okSon = null, kSon = '';
+  let son = '', okSon = null, kSon = '', cSon = '';
   return o => {
-    const h = `${Math.ceil(o.ben.can)}|${o.ben.tam}|${o.toplam}|${o.b}|${o.kalanOk}|${o.kilicli}|${o.cagrilir}`; if (h === son) return; son = h;
+    const yarali = o.yaralilar.length, okcu = o.okcular.length, h = `${yarali}|${okcu}|${Math.ceil(o.ben.can)}|${o.ben.tam}|${o.toplam}|${o.b}|${o.kalanOk}|${o.kilicli}|${o.cagrilir}`; if (h === son) return; son = h;
     $('canI').style.transform = `scaleX(${o.ben.can / o.ben.tam})`; $('canS').textContent = Math.ceil(o.ben.can); $('dusI').style.transform = `scaleX(${Math.min(1, o.toplam / o.adet)})`; $('dusS').textContent = o.toplam; $('bolumS').textContent = bolum > 1 ? `${t('bolum')} ${o.b + 1}/${bolum}` : '';
     if (okSon !== o.kalanOk) { okSon = o.kalanOk; $('okS').innerHTML = OK + okSon; $('okS').setAttribute('aria-label', `${t('molaOk', okSon)}. ${t('okAl')}`); $('okS').classList.toggle('az', okSon < 10); }
+    const c = $('canB'), cy = `${yarali}|${okcu > 0}`; if (cy !== cSon) { cSon = cy; c.hidden = !okcu; c.disabled = !yarali; c.innerHTML = `${KALP}<span>${t('canBas')}${yarali > 1 ? ` (${yarali})` : ''}</span>${PARA}<b>${CAN_FIYAT}</b>`; }
     const k = $('kilicB'), y = `${o.kilicli}|${o.cagrilir}`; if (y !== kSon) { kSon = y; k.hidden = !o.kilicli; k.disabled = !o.cagrilir; k.innerHTML = `${KILIC}<span>${t(o.cagrildi ? 'cagrildi' : 'cagir')}${o.kilicli > 1 ? ' ×' + o.kilicli : ''}</span>`; }
   };
 }

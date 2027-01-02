@@ -54,7 +54,7 @@ export function rafCiz(kok) {
     else { const yakin = tur !== 'yay'; g.translate(yakin ? 104 : 66, yakin ? 265 : 172); copAdam(g, { x: 0, y: 0, b: yakin ? 3.2 : 2.3, aci: yakin ? -.5 : .15, ger: yakin ? 0 : .7, gor: s, bant: s.bant }); }
   }
 }
-/** Marketteki reklam ödülleri. */
-export function reklamHTML(var_) {
-  if (!var_) return ''; const p = profil(); return `<section class="oklar"><h3>${t('bedavaB')} <small>${t('bedavaM')}</small></h3>${['ok', 'para'].map(k => { const n = reklamHakki(k, p); return `<div class="satir"><b>${t(k === 'ok' ? 'okPaket' : 'coinPaket', REKLAM_ODUL[k].adet)} <small>${t('hakN', n, REKLAM_ODUL[k].hak)}</small></b><button type="button" id="rek-${k}" data-rek="${k}" class="${n ? 'ana' : ''}" ${n ? '' : 'disabled'} aria-label="${t('reklamlaAl', REKLAM_ODUL[k].adet)}">${REKLAM}${t('izle')}</button></div>`; }).join('')}</section>`;
+/** Marketteki reklam ödülleri. enerjiDolu: enerji tamsa o satır beklemededir. */
+export function reklamHTML(var_, enerjiDolu) {
+  if (!var_) return ''; const p = profil(); return `<section class="oklar"><h3>${t('bedavaB')} <small>${t('bedavaM')}</small></h3>${['enerji', 'ok', 'para'].map(k => { const n = reklamHakki(k, p), ac = n > 0 && !(k === 'enerji' && enerjiDolu); return `<div class="satir"><b>${t({ ok: 'okPaket', para: 'coinPaket', enerji: 'enerjiPaket' }[k], REKLAM_ODUL[k].adet)} <small>${k === 'enerji' && enerjiDolu ? t('enerjiDolu') : t('hakN', n, REKLAM_ODUL[k].hak)}</small></b><button type="button" id="rek-${k}" data-rek="${k}" class="${ac ? 'ana' : ''}" ${ac ? '' : 'disabled'} aria-label="${t('reklamlaAl', t({ ok: 'okPaket', para: 'coinPaket', enerji: 'enerjiPaket' }[k], REKLAM_ODUL[k].adet))}">${REKLAM}${t('izle')}</button></div>`; }).join('')}</section>`;
 }

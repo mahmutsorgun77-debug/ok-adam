@@ -112,6 +112,7 @@ class Oda {
     if (m.ne === 'ok') { const p = K.OK_PAKET[m.i === 1 ? 1 : 0]; if (!ode(p.fiyat)) return; o.ok += p.adet; if (w) w.ok += p.adet; alinan = { ok: p.adet }; }
     else if (m.ne === 'gelisim') { if (!Object.hasOwn(K.GELISIM, m.k) || o.gelisim[m.k] >= K.DUZEY_SINIRI || m.k.startsWith('asker') && !o.asker && !o.kilicli || !ode(K.fiyat(m.k, o.gelisim[m.k]))) return; o.gelisim[m.k]++; alinan = { gelisim: m.k }; }
     else if (m.ne === 'kilicli') { if (o.kilicli >= K.KILICLI_SINIRI || !ode(K.KILICLI_FIYAT)) return; o.kilicli++; alinan = { kilicli: 1 }; }
+    else if (m.ne === 'can') { if (!w || !o.asker || !ode(K.CAN_FIYAT)) return; alinan = { can: 1 }; }
     else if (m.ne === 'okcu') { if (o.asker >= K.OKCU_SINIRI || !ode(K.OKCU_FIYAT)) return; o.asker++; alinan = { okcu: 1 }; }
     else if (m.ne === 'garnizon') { const k = this.dunya.kale.get(m.k); if (k?.sahip !== o.u || this.dunya.kilit.has(k)) return this.hata(o, 'kilitli'); if (k.asker + K.EK_ASKER > K.GARNIZON_SINIRI || !ode(K.askerFiyat(k.asker))) return; k.asker += K.EK_ASKER; alinan = { garnizon: k.id }; this.dunyaYolla(); }
     if (alinan) this.cuzdan(o, alinan);

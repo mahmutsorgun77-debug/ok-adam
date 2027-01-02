@@ -67,9 +67,10 @@ export class SavasEkrani {
       if (o.sen || o.ben) { /* yazı yalnızca oyuncunun vuruşlarında ve yaralarında */ this.fx.push({ tur: 'yazi', x: o.x, y: o.y - 8, y0: 34, s: .7, t: 0, m: Math.max(1, Math.round(o.guc)), r: o.dost ? KIRMIZI : '#fff', b: o.kafa ? 25 : 19 }); if (o.kafa) this.fx.push({ tur: 'yazi', x: o.x, y: o.y - 34, y0: 30, s: .9, t: 0, m: t('kafa'), r: '#ffd23f', b: 21 }); if (o.kalkan) this.fx.push({ tur: 'yazi', x: o.x, y: o.y - 34, y0: 30, s: .8, t: 0, m: t('kalkan'), r: '#cfe0ea', b: 19 }); }
       this.fx.push({ tur: 'kivilcim', x: o.x, y: o.y, s: .22, t: 0, a: Math.random() * 3, k: o.kafa ? 1.25 : .8 });
     }
+    if (o.ad === 'canBasildi') { this.fx.push({ tur: 'yazi', x: o.x + 20, y: o.y - 92, y0: 26, m: t('canDoldu'), r: '#8ff0a8', b: 17, s: 1.1, t: 0 }); return; }
     if (o.ad === 'okcuOldu') { cal('aci'); titre(25); this.fx.push({ tur: 'toz', x: o.x, y: o.y, s: .6, t: -.25, b: .9 }); if (!this.gosteri) this.fx.push({ tur: 'yazi', x: o.x + 30, y: o.y - 92, y0: 26, m: t('okcuDustu'), r: '#ff9d8f', b: 16, s: 1.3, t: 0 }); }
     if (o.ad === 'dustu') { cal(o.tur === 'buyuk' || o.tur === 'komutan' ? 'buyukDustu' : 'dustu'); this.fx.push({ tur: 'toz', x: o.x, y: o.y, s: .6, t: -.25, b: TUR[o.tur].b }); }
-    if (o.ad === 'bolum') { cal('boru'); this.afis = { m: t('bolumN', o.b), t: 0 }; } if (o.ad === 'ara') { cal('dogru'); this.afis = { m: t('bolumBitti', o.b), t: 0 }; }
+    if (o.ad === 'bolum') { cal('boru'); if (this.motor.bolum > 1) this.afis = { m: t('bolumN', o.b), t: 0 }; } if (o.ad === 'ara') { cal('dogru'); this.afis = { m: t('bolumBitti', o.b), t: 0 }; }
     if (o.ad === 'bitti') { this.sonAn = o.kazandi ? 1.3 : 1.6; this.nisan = null; }
   }
   bot(dt) { const m = this.motor, h = m.dusman.filter(d => !d.olu && d.x < m.W * .86).sort((a, b) => a.x - b.x)[0]; this.bekBot -= dt; if (!h) { m.ben.ger = 0; return; } const a = m.hedefle(m.ben, h, m.hiz * .95, 1); m.ben.aci += (a - m.ben.aci) * Math.min(1, dt * 9); m.ben.ger = Math.min(1, Math.max(0, 1 - this.bekBot)); if (this.bekBot <= 0) { m.at(a, .95); this.bekBot = 1.3; } }
@@ -116,6 +117,8 @@ export class SavasEkrani {
   }
   /** q: yazının çizileceği incelik, k: o anki büyütme. */
   yaz(g, m, x, y, b, r, kalin = 4.5, q = this.S, k = 1) { const s = yaziResmi(m, b * q, r, kalin * q, YAZI), w = s.w / q * k, h = s.h / q * k; g.drawImage(s.c, x - w / 2, y - h / 2, w, h); }
+  /** Oyuncunun yanında kısa uyarı. */
+  uyar(m) { this.fx.push({ tur: 'yazi', x: this.motor.ben.x, y: -110, y0: 20, m, r: '#ffd23f', b: 17, s: 1.5, t: 0 }); }
   efektCiz(g) {
     const buyut = Math.max(1, .62 / this.o); // telefonda yazılar okunur kalsın
     for (const f of this.fx) { if (f.t < 0) continue; const q = f.t / f.s; g.globalAlpha = 1 - q * q;

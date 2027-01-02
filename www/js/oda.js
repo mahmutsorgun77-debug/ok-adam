@@ -7,13 +7,14 @@ import { t, ayar, yer, ulkeAdi } from './dil.js';
 import { cal, titre } from './ses.js';
 import { Harita } from './harita.js';
 import { bayraklariAc, bayrakEkle, bayrakTuvali } from './bayraklar.js';
-import { iklim, gucRengi, kaleGeliri, askerFiyat, baslangicOk, EK_ASKER, GARNIZON_SINIRI } from './kurallar.js';
+import { iklim, gucRengi, kaleGeliri, askerFiyat, baslangicOk, EK_ASKER, GARNIZON_SINIRI, CAN_FIYAT } from './kurallar.js';
 import { olc } from './tahmin.js';
 import { SavasEkrani } from './savas.js';
 import { PARA, OK } from './simge.js';
 import { marketHTML, gosterge } from './ortak.js';
 import { profil, rutbeNo, olay, sanEkle, kaleSani } from './profil.js';
 import { rozet } from './vitrin.js';
+import './dokunma.js';
 import { odaVar, odaAdresi, davetAdresi, EV_AGI } from './sunucu.js';
 
 const $ = i => document.getElementById(i), AD = 'toprak-ok-savasi-ad', OTURUM = 'toprak-ok-savasi-oda';
@@ -146,6 +147,11 @@ function savasBitti(m) {
 /* ---- Market: parayı sunucu düşer, savaş sürüyorsa alınan hemen işler ---- */
 function marketAc(x) { if (!cuzdan) return; if (ekran) { if (ekran.sonAn) return; durdur(true); } $('gelistir').hidden = !x; goster('harita'); if (x) { $('orduM').textContent = ''; $('marketGeri').textContent = '‹'; marketCiz(); $('gelistir').scrollTop = 0; } else if (ekran) { molaYaz(); $('surdur').focus(); } }
 function marketCiz() { $('paraG').innerHTML = PARA + sayi(cuzdan.para); $('gruplar').innerHTML = marketHTML(cuzdan, ekran ? ekran.motor.kalanOk : cuzdan.ok); }
+/** Can hemen dolar, parayı sunucu düşer. */
+function canBas() {
+  if (!ekran || ekran.durdu || !cuzdan || !ekran.motor.yaralilar.length) return; if (ws?.readyState !== 1) return ekran.uyar(t('odaHata').koptu); if (cuzdan.para < CAN_FIYAT) { cal('yanlis'); ekran.uyar(t('yetmez', sayi(CAN_FIYAT - cuzdan.para))); return; }
+  ekran.motor.canBas(); cuzdan.para -= CAN_FIYAT; yolla({ t: 'al', ne: 'can' });
+}
 function alindi(a) { cal('para'); titre(30); $('orduM').textContent = ''; const m = ekran?.motor; if (!m) return; if (a.ok) m.okEkle(a.ok); if (a.gelisim) m.gelistir(a.gelisim, cuzdan.gelisim[a.gelisim]); if (a.kilicli) m.kilicli++; if (a.okcu) m.okcuEkle(); }
 
 /* ---- Açılış ---- */
@@ -161,7 +167,7 @@ async function ac() {
   $('arti').onclick = () => harita.yakinlas(1.7); $('eksi').onclick = () => harita.yakinlas(1 / 1.7); $('evim').onclick = evim; $('siraBtn').onclick = siralama; $('market').onclick = () => marketAc(true); $('marketGeri').onclick = () => marketAc(false);
   $('serit').onclick = e => { const o = oyuncu(e.target.closest('[data-o]')?.dataset.o), u = o?.k && dunya.ulke.get(o.k); if (u?.kaleler.size) harita.ucur(u.kutu, 1.4); };
   $('gruplar').onclick = e => { const g = s => e.target.closest(s); if (g('[data-al]')) yolla({ t: 'al', ne: 'gelisim', k: g('[data-al]').dataset.al }); if (g('[data-ok]')) yolla({ t: 'al', ne: 'ok', i: +g('[data-ok]').dataset.ok }); if (g('#kilicliAl')) yolla({ t: 'al', ne: 'kilicli' }); if (g('#okcuAl')) yolla({ t: 'al', ne: 'okcu' }); };
-  $('kilicB').onclick = () => ekran?.motor.cagir(); $('molaD').onclick = $('okS').onclick = () => durdur(true); $('molaMarket').onclick = () => marketAc(true); $('surdur').onclick = () => durdur(false);
+  $('kilicB').onclick = () => ekran?.motor.cagir(); $('canB').onclick = canBas; $('molaD').onclick = $('okS').onclick = () => durdur(true); $('molaMarket').onclick = () => marketAc(true); $('surdur').onclick = () => durdur(false);
   addEventListener('visibilitychange', () => { if (document.hidden) durdur(true); }); addEventListener('keydown', e => { if (e.key === 'Escape' && ekran) $('gelistir').hidden ? durdur(!ekran.durdu) : marketAc(false); });
   setInterval(() => { if (ws?.readyState === 1) ws.send('{"t":"yokla"}'); }, 20000); // sunucu uzun süre sesi çıkmayanı kopmuş sayar
   setInterval(() => { if (d && dunya && d.asama !== 'bekle') ust(); }, 1000); document.fonts?.ready.then(() => { if (harita) { harita.tk = null; harita.iste(); } }); if (oturum) baglan({ t: 'don', ...oturum });

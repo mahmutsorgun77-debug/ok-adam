@@ -20,8 +20,9 @@ export const reklamVar = () => !UYGULAMA || !!AdMob;
 let hazirlik = null, dolu = false;
 const bekle = (s, ms) => Promise.race([s, new Promise((_, r) => setTimeout(() => r(new Error('süre doldu')), ms))]);
 async function yukle() { if (dolu) return; await bekle(AdMob.prepareRewardVideoAd({ adId: DENEME_REKLAMI ? GOOGLE_DENEME[SISTEM] : REKLAM[SISTEM], isTesting: DENEME_REKLAMI, npa: true }), 15000); dolu = true; }
-/** Eklentiyi açar, gereken ülkelerde reklam iznini sorar, ilk reklamı arkada yükler. */
-const hazirla = () => hazirlik ??= (async () => { await AdMob.initialize(); let b = await AdMob.requestConsentInfo(); if (!b.canRequestAds && b.isConsentFormAvailable) b = await AdMob.showConsentForm(); if (!b.canRequestAds) throw new Error('reklam izni yok'); })().catch(e => { hazirlik = null; throw e; });
+async function izin() { let b = await AdMob.requestConsentInfo(); if (!b.canRequestAds && b.isConsentFormAvailable) b = await AdMob.showConsentForm(); if (!b.canRequestAds) throw new Error('reklam izni yok'); }
+/** Eklentiyi açar, gereken ülkelerde reklam iznini sorar, izin alınamazsa yalnızca deneme reklamı gösterilir. */
+const hazirla = () => hazirlik ??= (async () => { await AdMob.initialize(); try { await izin(); } catch (e) { if (!DENEME_REKLAMI) throw e; console.warn('Reklam izni sorulamadı:', e?.message ?? e); } })().catch(e => { hazirlik = null; throw e; });
 /** Ödüllü reklam gösterir: 'izlendi', 'kapandi' ya da 'yok'. Ödül yalnızca 'izlendi' ise verilir. */
 export async function reklamIzle() {
   if (!UYGULAMA) return denemeReklami(); if (!AdMob) return 'yok'; const dinleyen = [];
