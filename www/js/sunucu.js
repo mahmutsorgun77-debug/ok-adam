@@ -11,8 +11,13 @@ export const davetAdresi = (kod, evAdresi) => EV_AGI ? `${['localhost', '127.0.0
 let durum;
 /** { oda: true, adres: [ev ağındaki adresler] } ya da sunucuya ulaşılamıyorsa null. */
 export const odaVar = () => durum ??= fetch(kok + '/oda-durum', { signal: AbortSignal.timeout(8000) }).then(y => y.ok ? y.json() : null).catch(() => null).then(v => { if (v?.oda === true) return v; durum = null; return null; });
-/** Şanı genel sıraya yazar ve listeyi getirir; sunucuya ulaşılamazsa null. */
-export async function siraGonder(p) {
+async function siraIste(m) {
   if (!await odaVar()) return null;
-  try { const y = await fetch(kok + '/sira', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(p.ad && p.kimlik ? { kimlik: p.kimlik, ad: p.ad, san: p.san } : {}), signal: AbortSignal.timeout(8000) }); return y.ok ? await y.json() : null; } catch { return null; }
+  try { const y = await fetch(kok + '/sira', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(m), signal: AbortSignal.timeout(8000) }); return y.ok ? await y.json() : null; } catch { return null; }
 }
+let sonIstek = Promise.resolve(); // istekler sırayla gider: yoldaki puan, silinen kaydı geri yazmasın
+const sirayla = m => sonIstek = sonIstek.then(() => siraIste(m));
+/** Şanı genel sıraya yazar ve listeyi getirir; sunucuya ulaşılamazsa null. */
+export const siraGonder = p => sirayla(p.ad && p.kimlik ? { kimlik: p.kimlik, ad: p.ad, san: p.san } : {});
+/** Oyuncunun kaydını genel sıradan siler ve güncel listeyi getirir; silinemediyse null. */
+export const siraSil = p => sirayla({ kimlik: p.kimlik, sil: true }).then(s => s?.silindi ? s : null);

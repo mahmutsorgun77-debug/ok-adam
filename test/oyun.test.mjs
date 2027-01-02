@@ -96,3 +96,11 @@ test('odada savaşan iki kale kilitlenir, okçu alınır ve ölür', async () =>
   a.yolla({ t: 'sonuc', id: s.id, kazandi: false, vurulan: 2, atilan: 5, dusen: 1 }); const b = a.son('savasBitti'); assert.equal(b.giden, sec.kay.id); assert.ok(b.dusen >= 1 && o.asker === 3 - b.dusen); assert.equal(oda.dunya.kilit.size, 0);
   c.yolla({ t: 'saldir', k: sec.k.id }); assert.equal(c.son('savas').k, sec.k.id); AYAR.bosDk = 0; for (const x of p) x.yolla({ t: 'cik' });
 });
+test('sıralama kaydını yalnızca sahibi siler, silinen kayıt dosyada da kalmaz', async () => {
+  const fs = await import('node:fs'), os = await import('node:os'), path = await import('node:path'), { Sira } = await import('../sunucu/dosya-sira.mjs'); globalThis.crypto ??= (await import('node:crypto')).webcrypto;
+  const d = fs.mkdtempSync(path.join(os.tmpdir(), 'sira-')), dosya = path.join(d, 's.json'), s = new Sira(dosya), a = 'a1'.repeat(16), b = 'b2'.repeat(16);
+  try {
+    await s.sor({ kimlik: a, ad: 'Bir', san: 100 }); assert.equal((await s.sor({ kimlik: b, sil: true })).toplam, 1); await assert.rejects(s.sor({ sil: true })); await assert.rejects(s.sor({ kimlik: 'x', sil: true }));
+    const y = await s.sor({ kimlik: a, ad: 'Bir', san: 500, sil: true }); assert.deepEqual([y.silindi, y.toplam, y.ben, y.ust.length], [true, 0, null, 0]); s.yaz(); assert.equal(new Sira(dosya).m.size, 0);
+  } finally { clearTimeout(s.z); fs.rmSync(d, { recursive: true }); }
+});

@@ -87,3 +87,5 @@ export function gorunum(ek = {}) { const s = { ...profil().secili, ...ek }, b = 
 /* ---- Genel sıra kimliği ---- */
 /** Rastgele gizli kimlik; oyuncu sıraya katılınca oluşur, başkalarına gösterilmez. */
 export const siraAdi = ad => degistir(p => { p.ad = ad; p.kimlik ??= [...crypto.getRandomValues(new Uint8Array(16))].map(x => x.toString(16).padStart(2, '0')).join(''); });
+/** Sıralama kaydı silinince ad ve kimlik telefondan da silinir; şan ve rütbe kalır. */
+export const siraBirak = () => degistir(p => { p.ad = ''; p.kimlik = null; });

@@ -12,8 +12,8 @@ import { SavasEkrani } from './savas.js';
 import { REKLAM, PARA, ADAM, OK, ENERJI } from './simge.js';
 import './dokunma.js';
 import { marketHTML, alinir as alinirMi, gosterge } from './ortak.js';
-import { odaVar, siraGonder } from './sunucu.js';
-import { profil, eskiZafer, olay, sanEkle, kaleSani, savunmaSani, hazirSayisi, odulAl, reklamHakki, reklamSay, REKLAM_ODUL, GORUNUM, sahipMi, gorunumVer, gorunumSec, gorunum, siraAdi } from './profil.js';
+import { odaVar, siraGonder, siraSil } from './sunucu.js';
+import { profil, eskiZafer, olay, sanEkle, kaleSani, savunmaSani, hazirSayisi, odulAl, reklamHakki, reklamSay, REKLAM_ODUL, GORUNUM, sahipMi, gorunumVer, gorunumSec, gorunum, siraAdi, siraBirak } from './profil.js';
 import { rozet, rutbeKart, gorevHTML, siraHTML, gorunumHTML, rafCiz, reklamHTML } from './vitrin.js';
 import { copAdam, manzara, bayrakDiregi, okCiz, izCiz } from './cizim.js';
 
@@ -300,9 +300,15 @@ const paraE = () => { for (const e of document.querySelectorAll('.paraE')) { e.h
 function gorevCiz() { $('gorevI').innerHTML = gorevHTML(!!ben); paraE(); sayacYaz(true); }
 function odulVer(tur, i) { if (!ben) return; const r = odulAl(tur, i); if (!r) return; durum.para += r.para; kaydet(); ozet(); if (r.san) sanVer(r.san); cal('para'); titre(30); gorevCiz(); }
 let siraS = 'bekle', siraNo = 0;
+/** Silme adımlarını gösterir; yoldaki liste bunun üstüne yazmaz. */
+function siraYaz(mod) { siraNo++; $('siraI').innerHTML = siraHTML(siraS, mod); }
+async function kaydiSil() {
+  $('siraSilE').disabled = $('siraSilH').disabled = true; clearTimeout(siraZ); const s = await siraSil(profil()); if (!s) { siraYaz('silHata'); return $('siraSilE').focus(); }
+  clearTimeout(siraZ); siraBirak(); siraS = s; siraYaz('silindi');
+}
 async function siraAc(duzenle) { const no = ++siraNo; if (!siraS) siraS = 'bekle'; $('siraI').innerHTML = siraHTML(siraS, duzenle); if (duzenle) return $('siraAd').focus(); const s = await siraGonder(profil()); if (no !== siraNo) return; siraS = s; if (!$('siraAd')?.matches(':focus')) $('siraI').innerHTML = siraHTML(s); }
 function siraTikla(e) {
-  if (e.target.closest('#siraDuzenle')) return siraAc(true); if (!e.target.closest('#siraKatil')) return; const ad = $('siraAd').value.replace(/\s+/g, ' ').trim(); if (!ad) { cal('yanlis'); $('siraAd').focus(); return; } siraAdi(ad); $('siraAd').blur(); siraAc();
+  if (e.target.closest('#siraDuzenle')) return siraAc(true); if (e.target.closest('#siraSil')) { siraYaz('sil'); return $('siraSilH').focus(); } if (e.target.closest('#siraSilH')) return siraYaz(); if (e.target.closest('#siraSilE')) return kaydiSil(); if (!e.target.closest('#siraKatil')) return; const ad = $('siraAd').value.replace(/\s+/g, ' ').trim(); if (!ad) { cal('yanlis'); $('siraAd').focus(); return; } siraAdi(ad); $('siraAd').blur(); siraAc();
 }
 let dene = null, aynaKare; // dene: satın almadan aynada görülen parça
 function gorunumAc() { dene = null; $('gorunumM').textContent = t('gorunumM'); gorunumCiz(); cancelAnimationFrame(aynaKare); ayna(performance.now()); }

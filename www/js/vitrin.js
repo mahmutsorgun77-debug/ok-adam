@@ -31,10 +31,13 @@ export function gorevHTML(oyunVar) {
 /* ---- Sıralama ---- */
 const kisiSatir = o => { const n = rutbeNo(o.san); return `<li class="${o.ben ? 'ben' : ''} ${o.no < 4 ? 'ilk' + o.no : ''}"><b class="no">${sayi(o.no)}</b>${rozet(n)}<div>${esc(o.ad)}${o.ben ? ` (${t('sen')})` : ''}<small>${t('rutbe')[n]}</small></div><b>${sayi(o.san)}</b></li>`; };
 /** s: sunucudan gelen sıra, 'bekle' ya da null (sunucu yok). */
-export function siraHTML(s, duzenle) {
+/** mod: true ad değiştirme, 'sil' silme sorusu, 'silHata' silinemedi, 'silindi' kayıt gitti. */
+export function siraHTML(s, mod) {
   const p = profil(), n = rutbeNo(p.san), katildi = p.ad && p.kimlik;
   const form = `<div class="satirlar"><div class="tek"><label for="siraAd">${t('siraAd')}</label><input id="siraAd" type="text" maxlength="16" autocomplete="nickname" value="${esc(p.ad)}"><p>${t('siraAdM')}</p><button type="button" class="ana" id="siraKatil">${t(katildi ? 'kaydet' : 'siraKatil')}</button></div></div>`;
-  const liste = s === 'bekle' ? `<p class="not">${t('siraYuk')}</p>` : !s ? `<p class="not">${t('siraYok')}</p>` : `${!katildi || duzenle ? form : ''}${s.ust.length ? `<ol class="genel">${s.ust.map(kisiSatir).join('')}${s.ben && s.ben.no > s.ust.length ? `<li class="ara" aria-hidden="true">···</li>${kisiSatir(s.ben)}` : ''}</ol>` : `<p class="not">${t('siraBos')}</p>`}${katildi && !duzenle ? `<button type="button" class="tamEn" id="siraDuzenle">${t('adDegis')}</button>` : ''}`;
+  const duzenle = mod === true, soru = mod === 'sil' || mod === 'silHata';
+  const silme = `<div class="satirlar"><div class="tek"><p role="alert">${t(mod === 'silHata' ? 'siraSilOlmadi' : 'siraSilM')}</p><button type="button" class="ana" id="siraSilE">${t('siraSilE')}</button><button type="button" id="siraSilH">${t('vazgec')}</button></div></div>`;
+  const liste = s === 'bekle' ? `<p class="not">${t('siraYuk')}</p>` : !s ? `<p class="not">${t('siraYok')}</p>` : `${mod === 'silindi' ? `<p class="not" role="status">${t('siraSilindi')}</p>` : ''}${!katildi || duzenle ? form : ''}${s.ust.length ? `<ol class="genel">${s.ust.map(kisiSatir).join('')}${s.ben && s.ben.no > s.ust.length ? `<li class="ara" aria-hidden="true">···</li>${kisiSatir(s.ben)}` : ''}</ol>` : `<p class="not">${t('siraBos')}</p>`}${katildi && soru ? silme : katildi && !duzenle ? `<button type="button" class="tamEn" id="siraDuzenle">${t('adDegis')}</button><button type="button" class="tamEn" id="siraSil">${t('siraSil')}</button>` : ''}`;
   return `<div class="rutbem">${rutbeKart(p)}</div><section><h3>${t('genelB')} ${s?.toplam ? `<small>${t('oyuncuN', sayi(s.toplam))}</small>` : ''}</h3>${liste}</section>
     <section><h3>${t('rutbeler')} <small>${t('sanM')}</small></h3><ol class="rutbeler">${RUTBE.map((e, i) => `<li class="${i === n ? 'ben' : i > n ? 'kapali' : ''}">${rozet(i)}<div>${t('rutbe')[i]}</div><b>${sayi(e)}</b></li>`).reverse().join('')}</ol></section>`;
 }

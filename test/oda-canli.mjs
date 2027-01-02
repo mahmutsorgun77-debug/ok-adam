@@ -6,7 +6,7 @@ const kok = process.argv[2] ?? 'http://localhost:5173', son = setTimeout(() => {
 const al = async (yol, g) => { const y = await fetch(kok + yol, g); assert.ok(y.ok, `${yol}: ${y.status}`); return y.json(); };
 assert.equal((await al('/oda-durum')).oda, true);
 const gonder = m => al('/sira', { method: 'POST', headers: { origin: kok, 'content-type': 'application/json' }, body: JSON.stringify(m) });
-assert.ok(Array.isArray((await gonder({})).ust)); if (process.argv[3] === 'sira') { const y = await gonder({ kimlik: 'ab'.repeat(16), ad: 'Deneme', san: 120 }); assert.equal(y.ben.san, 120); assert.equal(y.ben.no, 1); }
+assert.ok(Array.isArray((await gonder({})).ust)); if (process.argv[3] === 'sira') { const y = await gonder({ kimlik: 'ab'.repeat(16), ad: 'Deneme', san: 120 }); assert.equal(y.ben.san, 120); assert.equal(y.ben.no, 1); const z = await gonder({ kimlik: 'ab'.repeat(16), sil: true }); assert.equal(z.silindi, true); assert.equal(z.ben, null); assert.equal(z.toplam, y.toplam - 1); console.log('sıralama kaydı silindi'); }
 console.log('durum ve sıralama tamam');
 function oyuncu() {
   const ws = new WebSocket(kok.replace(/^http/, 'ws') + '/oda-baglan', { origin: kok }), gelen = [], bekleyen = []; ws.on('error', e => { console.error('Bağlantı:', e.message); process.exit(1); });

@@ -53,10 +53,11 @@ export class SiraSunucusu {
   constructor(durum) { this.sql = durum.storage.sql; this.istek = new Map(); this.sql.exec('CREATE TABLE IF NOT EXISTS oyuncu (k TEXT PRIMARY KEY, ad TEXT NOT NULL, san INTEGER NOT NULL, an INTEGER NOT NULL, hak REAL NOT NULL) WITHOUT ROWID'); this.sql.exec('CREATE INDEX IF NOT EXISTS sirali ON oyuncu (san DESC, an, k)'); this.n = this.sql.exec('SELECT COUNT(*) AS n FROM oyuncu').one().n; }
   async fetch(q) {
     const { m, ip } = await q.json(), an = Date.now(), d = Math.floor(an / 60000); if (d !== this.dk) { this.dk = d; this.istek.clear(); } const s = (this.istek.get(ip) || 0) + 1; this.istek.set(ip, s); if (s > SIRA.dakikaIstek) return new Response('{}', { status: 429 });
+    if (m.sil) { this.sql.exec('DELETE FROM oyuncu WHERE k = ?', m.k); this.n = this.sql.exec('SELECT COUNT(*) AS n FROM oyuncu').one().n; }
     let e = m.k ? this.sql.exec('SELECT * FROM oyuncu WHERE k = ?', m.k).toArray()[0] : null;
     if (m.k && m.ad && m.san >= 0 && (e || this.n < SIRA.enCok)) { const y = sanHesapla(e, m, an); if (y) { this.sql.exec('INSERT OR REPLACE INTO oyuncu VALUES (?, ?, ?, ?, ?)', m.k, y.ad, y.san, y.an, y.hak); if (!e) this.n++; e = { k: m.k, ...y }; } }
     const yaz = (x, no) => ({ no, ad: x.ad, san: x.san, ben: x.k === m.k }), ust = this.sql.exec('SELECT k, ad, san FROM oyuncu ORDER BY san DESC, an, k LIMIT ?', SIRA.ust).toArray().map((x, i) => yaz(x, i + 1));
     const ben = e ? ust.find(x => x.ben) ?? yaz(e, 1 + this.sql.exec('SELECT COUNT(*) AS n FROM oyuncu WHERE san > ? OR (san = ? AND (an < ? OR (an = ? AND k < ?)))', e.san, e.san, e.an, e.an, e.k).one().n) : null;
-    return Response.json({ toplam: this.n, ust, ben });
+    return Response.json({ toplam: this.n, ust, ben, silindi: m.sil });
   }
 }
