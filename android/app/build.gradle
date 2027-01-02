@@ -4,7 +4,7 @@ android {
     namespace "com.toprakkapmaca.oksavasi"
     compileSdk rootProject.ext.compileSdkVersion
     defaultConfig {
-        applicationId "com.toprakkapmaca.oksavasi"
+        applicationId "toprakkapmaca.oksavasi"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
         versionCode 1

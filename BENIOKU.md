@@ -55,12 +55,12 @@ Kendi gerçek reklamlarına tıklama, hesabın kapatılabilir. Reklamlar kişise
 
 ## Uygulama içi satın alma
 
-| Ürün kimliği | İçerik |
-|---|---|
-| `coin_500` | 500 para |
-| `coin_1500` | 1.500 para |
-| `coin_4000` | 4.000 para |
-| `coin_10000` | 10.000 para |
+| Ürün kimliği | İçerik | App Store fiyatı (Türkiye) |
+|---|---|---|
+| `coin_500` | 500 para | 100 TL |
+| `coin_1500` | 1.500 para | 250 TL |
+| `coin_4000` | 4.000 para | 600 TL |
+| `coin_10000` | 10.000 para | 1.300 TL |
 
 1. **Android:** Google Play Console'da uygulamayı aç, ödeme profilini tamamla, imzalı paketi bir test kanalına yükle. Uygulama içi ürünlerde bu dört kimliği aç, fiyatlarını gir ve etkinleştir. Lisans testçisi olarak eklediğin hesaplar para ödemeden dener.
 2. **iOS:** App Store Connect'te ücretli uygulama sözleşmesini, banka ve vergi bilgilerini tamamla. Dört kimliği "Consumable" türünde aç. Xcode'da "In-App Purchase" yetkisini ekle, Sandbox hesabıyla dene.
