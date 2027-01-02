@@ -1,3 +1,4 @@
+import { sehirCevir, eskiCevir } from './yerler.js';
 // Çağlar ve devletler. Satır: kod|Türkçe|English|güç|zemin rengi|simge rengi|simge|kaleler (ilki başkent).
 // Tarihî sınırlar şehir bölgelerine göre yaklaşıktır; güçler ve sancaklar oyun için uydurulmuştur.
 const ILK = `ROM|Roma|Rome|88|#a3182b|#ffd23f|gunes|roma napoli
@@ -178,7 +179,7 @@ const ADLAR = {
   yeni: { istanbul: 'Konstantiniyye', telaviv: 'Yafa', kudus: 'Kudüs', petersburg: 'Novgorod', tokyo: 'Edo', bangkok: 'Ayutthaya', astrahan: 'Astrahan', askabat: 'Merv', semerkant: 'Buhara', odessa: 'Bahçesaray', novosibirsk: 'Sibir', lahor: 'Lahor', haydarabad: 'Golkonda', ulanbator: 'Urga', budapeste: 'Budin', rangun: 'Pegu', seul: 'Hanyang' },
 };
 export const CAGLAR = [{ k: 'ilk', satir: ILK }, { k: 'orta', satir: ORTA }, { k: 'yeni', satir: YENI }, { k: 'bugun' }];
-export const kaleAdi = (kale, cag, dil) => ADLAR[cag]?.[kale.id] ?? (dil === 'tr' ? kale.ad : kale.en);
+export function kaleAdi(kale, cag, dil) { const e = ADLAR[cag]?.[kale.id]; if (dil === 'tr') return e ?? kale.ad; return e ? eskiCevir(e, dil) ?? e : sehirCevir(kale.id, dil) ?? kale.en; }
 const SIMGE = {
   hilal: r => `<circle cx="300" cy="240" r="120" fill="${r}"/><circle cx="342" cy="240" r="98" fill="ZEMIN"/>`, hac: r => `<path fill="${r}" d="M270 0h100v190h270v100H370v190H270V290H0V190h270z"/>`,
   yildiz: r => `<path fill="${r}" d="M320 90l35 108h113l-91 66 35 108-92-67-92 67 35-108-91-66h113z"/>`, gunes: r => `<circle cx="320" cy="240" r="72" fill="${r}"/><path stroke="${r}" stroke-width="24" d="M320 60v80M320 340v80M140 240h80M420 240h80M193 113l56 56M391 311l56 56M447 113l-56 56M249 311l-56 56"/>`,

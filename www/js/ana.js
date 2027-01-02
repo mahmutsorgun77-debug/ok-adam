@@ -1,7 +1,7 @@
 import { kutu, merkez } from './toprak.js';
 import { Dunya, coz } from './dunya.js';
 import { CAGLAR, devletler, kaleAdi } from './cag.js';
-import { t, ayar, ayarla, yer, ulkeAdi } from './dil.js';
+import { t, ayar, ayarla, yer, ulkeAdi, DILLER } from './dil.js';
 import { cal, titre } from './ses.js';
 import { Harita, RENK } from './harita.js';
 import { bayraklariAc, bayrakEkle, bayrakTuvali, bayrakCiz, bayrakBekle } from './bayraklar.js';
@@ -86,9 +86,10 @@ async function enerjiReklam() {
 
 /* ---- Ekranlar ---- */
 const YAN = ['gorev', 'sira', 'gorunum'], EKRAN = ['giris', 'cag', 'secim', 'ayar', 'kural', 'gelistir', ...YAN];
-let donus = 'giris'; // yan ekranlardan geri dönülecek yer
+let donus = 'giris', marketten = 'harita'; // yan ekranlardan ve marketten geri dönülecek yer
 function git(ad) { // ad: ekran adı ya da 'harita'
   if (ekran) return savasMarketi(ad === 'gelistir'); $('savasaDon').hidden = true;
+  if (ad === 'marketten') ad = marketten; else if (ad === 'gelistir' && YAN.every(e => $(e).hidden)) marketten = $('giris').hidden ? 'harita' : 'giris';
   if (ad === 'don') ad = donus; else if (YAN.includes(ad)) donus = EKRAN.find(e => !$(e).hidden && !YAN.includes(e)) ?? 'harita';
   for (const e of EKRAN) $(e).hidden = e !== ad; $('sahne').inert = ad !== 'harita'; harita.uyut(ad !== 'harita'); $('oyna').textContent = t(ben ? 'devam' : 'oyna'); $('yeniOyun').hidden = !ben;
   if (ad === 'giris') gosteri ??= new SavasEkrani($('gosteri'), { gosteri: true, iklim: 'col', ayar: { zorluk: 3, dalga: [40], asker: 3, gelisim: { benCan: 25, askerCan: 25 } }, bayrak: i => bayrakTuvali(i ? 'GR' : 'TR', 300) }); else { gosteri?.kapat(); gosteri = null; }
@@ -97,7 +98,7 @@ function git(ad) { // ad: ekran adı ya da 'harita'
 }
 function metinler() {
   document.documentElement.lang = ayar.dil; document.title = t('ad'); for (const e of document.querySelectorAll('[data-t]')) e.textContent = t(e.dataset.t); for (const e of document.querySelectorAll('[data-e]')) e.setAttribute('aria-label', t(e.dataset.e));
-  $('ara').placeholder = t('ara'); $('ara').setAttribute('aria-label', t('ara')); $('ayarSes').setAttribute('aria-checked', ayar.ses); $('ayarTitre').setAttribute('aria-checked', ayar.titresim); for (const b of document.querySelectorAll('[data-dil]')) b.setAttribute('aria-pressed', b.dataset.dil === ayar.dil);
+  $('ara').placeholder = t('ara'); $('ara').setAttribute('aria-label', t('ara')); $('ayarSes').setAttribute('aria-checked', ayar.ses); $('ayarTitre').setAttribute('aria-checked', ayar.titresim); $('dilS').value = ayar.dil;
   if (aday) $('cagS').textContent = t('cagAd')[aday.cag]; $('rutbeB').innerHTML = rutbeKart(); $('kuralListe').innerHTML = t('kural').map(k => `<li>${k}</li>`).join(''); $('oyna').textContent = t(ben ? 'devam' : 'oyna'); ozet(); harita.iste();
 }
 /** Ülkenin siluetini küçük tuvale çizer. */
@@ -278,6 +279,8 @@ const coinCiz = () => `<section class="oklar"><h3>${t('coinAl')}</h3>${PAKETLER.
 function coinVer(adet) { if (!ben) return false; durum.para += adet; durum.alinan = (durum.alinan || 0) + adet; kaydet(); ozet(); cal('para'); titre(30); if (!$('gelistir').hidden) gelistirCiz(); ($('gelistir').hidden ? haber : m => { $('orduM').textContent = m; })(t('alindi', sayi(adet))); return true; }
 async function coinAl(id) { let r; try { r = await paketAl(id); } catch { r = 'yok'; } if (r === 'yok') { cal('yanlis'); $('orduM').textContent = t('satisYok'); $('orduM').scrollIntoView({ block: 'center' }); } }
 function gelistirCiz() {
+  $('ordu').hidden = $('paraG').hidden = !ben;
+  if (!ben) { $('orduM').textContent = t('marketOyun'); $('gruplar').innerHTML = `<button type="button" class="ana tamEn" id="marketOyna">${t('oyna')}</button><button type="button" class="tamEn" id="gorunumeGit">${t('gorunumB')}</button>`; return; }
   $('paraG').innerHTML = PARA + sayi(durum.para); $('orduM').textContent = durum.asker ? t('orduM', durum.asker) : t('orduBos');
   $('gruplar').innerHTML = reklamHTML(reklamVar(), durum.enerji >= ENERJI_TAM) + marketHTML(durum, ekran ? ekran.motor.kalanOk : durum.ok) + coinCiz() + (ekran ? '' : `<button type="button" class="tamEn" id="gorunumeGit">${t('gorunumB')}</button>`); orduCiz();
 }
@@ -355,9 +358,9 @@ async function ac() {
   for (const b of document.querySelectorAll('.ekran [data-git]')) b.onclick = () => git(b.dataset.git);
   $('ara').oninput = kartlariCiz; $('sirala').onclick = () => { kaleyeGore = !kaleyeGore; kartlariCiz(); $('kartlar').scrollTop = 0; };
   $('kartlar').onclick = e => { const b = e.target.closest('button'); if (!b) return; $('kartlar').querySelector('[aria-pressed=true]')?.setAttribute('aria-pressed', false); b.setAttribute('aria-pressed', true); secilen = b.dataset.u; seciliCiz(); };
-  $('gruplar').onclick = e => { const b = e.target.closest('[data-al]'); if (b) satinAl(b.dataset.al); const o = e.target.closest('[data-ok]'); if (o) okAl(+o.dataset.ok); if (e.target.closest('#kilicliAl')) kilicliAl(); if (e.target.closest('#okcuAl')) okcuAl(); const r = e.target.closest('[data-rek]'); if (r) reklamOdul(r.dataset.rek); if (e.target.closest('#gorunumeGit')) git('gorunum'); const c = e.target.closest('[data-coin]'); if (c) coinAl(c.dataset.coin); }; new ResizeObserver(orduCiz).observe($('ordu'));
+  $('gruplar').onclick = e => { const b = e.target.closest('[data-al]'); if (b) satinAl(b.dataset.al); const o = e.target.closest('[data-ok]'); if (o) okAl(+o.dataset.ok); if (e.target.closest('#kilicliAl')) kilicliAl(); if (e.target.closest('#okcuAl')) okcuAl(); const r = e.target.closest('[data-rek]'); if (r) reklamOdul(r.dataset.rek); if (e.target.closest('#gorunumeGit')) git('gorunum'); if (e.target.closest('#marketOyna')) return git('cag'); const c = e.target.closest('[data-coin]'); if (c) coinAl(c.dataset.coin); }; new ResizeObserver(orduCiz).observe($('ordu'));
   $('ayarSes').onclick = () => { ayarla('ses', !ayar.ses); metinler(); }; $('ayarTitre').onclick = () => { ayarla('titresim', !ayar.titresim); metinler(); titre(60); };
-  for (const b of document.querySelectorAll('[data-dil]')) b.onclick = () => { ayarla('dil', b.dataset.dil); metinler(); };
+  $('dilS').innerHTML = DILLER.map(([k, ad]) => `<option value="${k}" lang="${k}">${ad}</option>`).join(''); $('dilS').onchange = e => { ayarla('dil', e.target.value); metinler(); };
   $('gizlilikS').hidden = !gizlilikVar; $('gizlilik').onclick = gizlilikAc; $('molaD').onclick = $('okS').onclick = () => durdur(true); $('kilicB').onclick = () => ekran?.motor.cagir(); $('canB').onclick = canBas; $('molaMarket').onclick = () => savasMarketi(true); $('savasaDon').onclick = () => savasMarketi(false); $('surdur').onclick = () => durdur(false); addEventListener('visibilitychange', () => { if (document.hidden) { kaydet(); durdur(true); } else kusatmaBastan(); }); addEventListener('pagehide', kaydet);
   addEventListener('keydown', e => { if (e.key === 'Escape' && ekran) $('gelistir').hidden ? durdur(!ekran.durdu) : savasMarketi(false); });
   addEventListener('click', e => { if (e.target.closest('button') && !e.target.closest('[data-al],[data-ok],[data-coin],[data-odul],#okcuAl,#kilicliAl,#kilicB,#canB,#gorunumAl')) cal('dokun'); });

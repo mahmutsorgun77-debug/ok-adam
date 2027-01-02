@@ -1,7 +1,14 @@
-// Bütün metinler. Yeni dil eklemek için aynı anahtarlarla bir blok daha ekle.
+// Türkçe ve İngilizce metinler. Yeni dil: aynı anahtarlarla dil-xx.js yaz, M ile DILLER'e ekle, yerler.js'e adları ekle.
+import de from './dil-de.js';
+import ru from './dil-ru.js';
+import zh from './dil-zh.js';
+import { devletCevir } from './yerler.js';
+/** Ayarlardaki listenin sırası: kod, dilin kendi adı, sayı ve sıralama biçimi. */
+export const DILLER = [['tr', 'Türkçe', 'tr-TR'], ['en', 'English', 'en-GB'], ['de', 'Deutsch', 'de-DE'], ['ru', 'Русский', 'ru-RU'], ['zh', '简体中文', 'zh-CN']];
 const M = {
+  de, ru, zh,
   tr: {
-    ad: 'Ok Adam', ad1: 'Ok', ad2: 'Adam', oyna: 'Oyna', devam: 'Devam et', yeni: 'Yeni oyun', ayarlar: 'Ayarlar', kurallar: 'Nasıl oynanır', kuralKisa: 'Yardım', geri: 'Geri', menu: 'Ana menü',
+    ad: 'Arrow Man', ad1: 'Arrow', ad2: 'Man', oyna: 'Oyna', devam: 'Devam et', yeni: 'Yeni oyun', ayarlar: 'Ayarlar', kurallar: 'Nasıl oynanır', kuralKisa: 'Yardım', geri: 'Geri', menu: 'Ana menü',
     ses: 'Ses', titresim: 'Titreşim', dil: 'Dil', hata: 'Harita açılamadı. Sayfayı yenile.',
     ara: 'Ülke ara', yok: 'Bu adla ülke yok.', ileBasla: '{0} ile başla', eskiSil: 'Çağ ya da ülke değiştirince her şey sıfırdan başlar.', adaSirala: 'Ada göre', alanaSirala: 'Büyüklüğe göre',
     yakinlas: 'Yakınlaş', uzaklas: 'Uzaklaş', evim: 'Toprağıma git', para: 'Paran', ordu: 'Okçu sayın',
@@ -13,7 +20,7 @@ const M = {
     bolumN: '{0}. bölüm', bolumBitti: '{0}. bölüm tamam', canin: 'Canın', cekil: 'Çekil', emin: 'Emin misin?', nasil: 'Parmağını geriye çek, nişan al, bırak', kafa: 'Kafadan!', alanAd: 'Savaş alanı. Parmağını geriye çekip bırakarak ok at.', kalkan: 'Kalkan!', marketeGit: 'Markete git', canBas: 'Can bas', canDoldu: 'Canı doldu!', okcuB: 'Okçu', okcuAl: '{0} / {1} okçu', okcuM: 'Arkanda durur, kendi nişan alıp ok atar. Savaşta ölen okçu geri gelmez. Savaşı kaybedersen sağ kalanlar da ölebilir.', okcuOldu: 'Bu savaşta {0} okçun öldü.', okcuDustu: 'Okçun öldü!', savasta: 'Bu kale şu an savaşta. Savaş bitene kadar ona saldıramazsın.', kilicliB: 'Kılıçlı asker', kilicliM: 'Kalıcıdır. Her bölümde bir kez çağırırsın, ölse de sonraki bölümde yine gelir. Okçu geliştirmeleri onu da güçlendirir.', kilicliAl: '{0} / {1} asker', cagir: 'Kılıçlıyı çağır', cagrildi: 'Bu bölümde çağırdın', savasaDon: 'Savaşa dön', molaOk: 'Okun: {0}', molaPara: 'Paran: {0}', mola: 'Oyun durdu', surdur: 'Sürdür',
     kazandi: 'Toprak senin!', kaybetti: 'Savaşı kaybettin', kazanc: 'Para', 
     don: 'Haritaya dön', tekrar: 'Yeniden dene', 
-    market: 'Market', orduM: 'Arkanda {0} okçu var.', senB: 'Sen', askerB: 'Okçuların', benGuc: 'Ok gücü', benCan: 'Defans', askerGuc: 'Ok gücü', askerCan: 'Defans', duzey: 'Düzey {0}', enUst: 'En üst düzey', yetmez: '{0} para daha gerekli.', al: '{0}: {1} para',
+    market: 'Market', marketOyun: 'Marketten alışveriş için önce bir oyun başlat.', orduM: 'Arkanda {0} okçu var.', senB: 'Sen', askerB: 'Okçuların', benGuc: 'Ok gücü', benCan: 'Defans', askerGuc: 'Ok gücü', askerCan: 'Defans', duzey: 'Düzey {0}', enUst: 'En üst düzey', yetmez: '{0} para daha gerekli.', al: '{0}: {1} para',
     
     cagSec: 'Çağını seç', ulkeSec: 'Ülkeni seç', cagAd: { ilk: 'İlk Çağ', orta: 'Orta Çağ', yeni: 'Yeni Çağ', bugun: 'Günümüz' }, cagYil: { ilk: 'MÖ 250 dolayları', orta: '1200 dolayları', yeni: '1600 dolayları', bugun: '2026' }, cagM: { ilk: 'Roma, Kartaca, Maurya ve Hunlar', orta: 'Selçuklular, Bizans, Moğollar ve Haçlılar', yeni: 'Osmanlı, Safeviler, Babürlüler ve Ming', bugun: 'Bugünkü ülkeler' }, devletN: '{0} devlet',
     harita: 'Avrupa, Asya ve Ortadoğu haritası', kaleler: 'Kaleler', kaleAra: 'Kale ya da ülke ara', kaleYok: 'Bu adla kale yok.', gucKale: 'Güç {0} · {1} kale', baslangic: '{0} kale · {1} ok · 30 dakikada {2} para', kaleListe: 'Kalelerin: {0}', ozetK: '{0} kale · +{1} · {2} dk',
@@ -41,7 +48,7 @@ const M = {
     deniz: ['Atlas Okyanusu', 'Güney Atlantik', 'Hint Okyanusu', 'Büyük Okyanus', 'Akdeniz', 'Karadeniz', 'Hazar Denizi', 'Kuzey Denizi', 'Umman Denizi', 'Bengal Körfezi', 'Meksika Körfezi', 'Güney Pasifik', 'Ege'],
   },
   en: {
-    ad: 'Ok Adam', ad1: 'Ok', ad2: 'Adam', oyna: 'Play', devam: 'Continue', yeni: 'New game', ayarlar: 'Settings', kurallar: 'How to play', kuralKisa: 'Help', geri: 'Back', menu: 'Main menu',
+    ad: 'Arrow Man', ad1: 'Arrow', ad2: 'Man', oyna: 'Play', devam: 'Continue', yeni: 'New game', ayarlar: 'Settings', kurallar: 'How to play', kuralKisa: 'Help', geri: 'Back', menu: 'Main menu',
     ses: 'Sound', titresim: 'Vibration', dil: 'Language', hata: 'The map did not open. Reload the page.',
     ara: 'Search countries', yok: 'No country by that name.', ileBasla: 'Start as {0}', eskiSil: 'Changing age or country starts everything from zero.', adaSirala: 'By name', alanaSirala: 'By size',
     yakinlas: 'Zoom in', uzaklas: 'Zoom out', evim: 'Go to my land', para: 'Your money', ordu: 'Your archers',
@@ -53,7 +60,7 @@ const M = {
     bolumN: 'Stage {0}', bolumBitti: 'Stage {0} cleared', canin: 'Your health', cekil: 'Retreat', emin: 'Are you sure?', nasil: 'Pull back, aim, let go', kafa: 'Headshot!', alanAd: 'Battlefield. Pull back and let go to shoot an arrow.', kalkan: 'Blocked!', marketeGit: 'Go to market', canBas: 'Heal', canDoldu: 'Healed!', okcuB: 'Archer', okcuAl: '{0} / {1} archers', okcuM: 'Stands behind you, aims and shoots alone. An archer who falls in battle is gone. If you lose, the survivors may die too.', okcuOldu: 'Archers lost in this battle: {0}.', okcuDustu: 'Archer down!', savasta: 'This castle is at war right now. You can’t attack it until the war ends.', kilicliB: 'Swordsman', kilicliM: 'Yours for good. Call him once per stage; even if he falls, he returns in the next stage. Archer upgrades make him stronger too.', kilicliAl: '{0} / {1} soldiers', cagir: 'Call the swordsman', cagrildi: 'Already called this stage', savasaDon: 'Back to battle', molaOk: 'Arrows: {0}', molaPara: 'Coins: {0}', mola: 'Paused', surdur: 'Resume',
     kazandi: 'The land is yours!', kaybetti: 'You lost the battle', kazanc: 'Money', 
     don: 'Back to the map', tekrar: 'Try again', 
-    market: 'Market', orduM: 'Archers behind you: {0}.', senB: 'You', askerB: 'Your archers', benGuc: 'Arrow power', benCan: 'Defence', askerGuc: 'Arrow power', askerCan: 'Defence', duzey: 'Level {0}', enUst: 'Top level', yetmez: 'You need {0} more.', al: '{0}: {1} coins',
+    market: 'Market', marketOyun: 'Start a game first to shop at the market.', orduM: 'Archers behind you: {0}.', senB: 'You', askerB: 'Your archers', benGuc: 'Arrow power', benCan: 'Defence', askerGuc: 'Arrow power', askerCan: 'Defence', duzey: 'Level {0}', enUst: 'Top level', yetmez: 'You need {0} more.', al: '{0}: {1} coins',
     
     cagSec: 'Choose your age', ulkeSec: 'Choose your country', cagAd: { ilk: 'Antiquity', orta: 'Middle Ages', yeni: 'Early modern age', bugun: 'Today' }, cagYil: { ilk: 'Around 250 BC', orta: 'Around 1200', yeni: 'Around 1600', bugun: '2026' }, cagM: { ilk: 'Rome, Carthage, Maurya and the Xiongnu', orta: 'Seljuks, Byzantium, Mongols and Crusaders', yeni: 'Ottomans, Safavids, Mughals and Ming', bugun: 'Countries of today' }, devletN: '{0} states',
     harita: 'Map of Europe, Asia and the Middle East', kaleler: 'Castles', kaleAra: 'Search castles or countries', kaleYok: 'No castle by that name.', gucKale: 'Power {0} · castles: {1}', baslangic: 'Castles: {0} · arrows: {1} · coins per 30 min: {2}', kaleListe: 'Your castles: {0}', ozetK: '{0} castles · +{1} · {2} min',
@@ -82,11 +89,13 @@ const M = {
   },
 };
 const ANAHTAR = 'toprak-ok-savasi-ayar';
-export const ayar = { dil: 'tr', ses: true, titresim: true };
+/** İlk açılışta cihazın dili; desteklenmiyorsa İngilizce. Bu seçenekten önce oynamaya başlayanlarda Türkçe kalır. */
+function ilkDil() { try { if (localStorage.getItem('toprak-ok-savasi-2') || localStorage.getItem('toprak-ok-savasi-profil')) return 'tr'; } catch {} const l = globalThis.document ? (navigator.languages ?? [navigator.language]) : ['tr']; return l.map(x => x.slice(0, 2).toLowerCase()).find(x => M[x]) ?? 'en'; }
+export const ayar = { dil: null, ses: true, titresim: true };
 try { Object.assign(ayar, JSON.parse(localStorage.getItem(ANAHTAR))); } catch {}
-if (!M[ayar.dil]) ayar.dil = 'tr';
+if (!M[ayar.dil]) ayarla('dil', ilkDil());
 export function ayarla(k, v) { ayar[k] = v; try { localStorage.setItem(ANAHTAR, JSON.stringify(ayar)); } catch {} }
 export const t = (k, ...p) => { const s = M[ayar.dil][k]; return typeof s === 'string' ? s.replace(/\{(\d)\}/g, (_, i) => p[i]) : s; };
-export const yer = () => ayar.dil === 'tr' ? 'tr-TR' : 'en-GB';
-export const ulkeAdi = u => ayar.dil === 'tr' ? u.ad : u.en;
+export const yer = () => DILLER.find(x => x[0] === ayar.dil)[2];
+export const ulkeAdi = u => ayar.dil === 'tr' ? u.ad : devletCevir(u.en, ayar.dil) ?? u.en;
 export const METIN = M;

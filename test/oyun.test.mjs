@@ -4,7 +4,8 @@ import fs from 'node:fs';
 import { createRequire } from 'node:module';
 globalThis.ClipperLib = createRequire(import.meta.url)('clipper-lib');
 const { Dunya } = await import('../www/js/dunya.js');
-const { CAGLAR, kaleAdi } = await import('../www/js/cag.js');
+const { CAGLAR, kaleAdi, devletler } = await import('../www/js/cag.js');
+const { sehirCevir, eskiCevir, devletCevir } = await import('../www/js/yerler.js');
 const K = await import('../www/js/kurallar.js');
 const { Savas } = await import('../www/js/savas-motor.js');
 const { oynat, BECERI } = await import('../www/js/tahmin.js');
@@ -53,7 +54,14 @@ test('isyan: ara sıra çıkar, son kalede çıkmaz, kale eski sahibine döner, 
 });
 test('tekrar savaş ücreti en az 50, güçlü kalede ve her tekrarda artar', () => { assert.equal(K.tekrarFiyat(20, 0), 50); assert.ok(K.tekrarFiyat(80, 0) > 100); assert.equal(K.tekrarFiyat(20, 2), 150); });
 test('garnizonlar yavaş büyür', () => { const d = dunya('bugun', 'BG'), k = d.kale.get('viyana'), a = k.asker, l = [Math.round(a)]; d.savasSec = d.kusatmaSec = d.isyanSec = () => null; for (const dk of [5, 5, 10, 20]) { for (let i = 0; i < dk * 6; i++) d.tik(); l.push(Math.round(k.asker)); } console.log('Viyana garnizonu 0/5/10/20/40. dakika:', l.join(' ')); assert.ok(l[1] > l[0] && l[2] > l[1]); });
-test('iki dilde aynı metinler var', () => assert.deepEqual(Object.keys(METIN.tr).sort(), Object.keys(METIN.en).sort()));
+test('bütün dillerde aynı metinler, aynı boşluklar ve bütün yer adları var', () => {
+  const duz = (o, y = '') => Object.entries(o).flatMap(([k, v]) => typeof v === 'string' ? [[y + k, [...new Set(v.match(/\{\d\}/g) ?? [])].sort().join('')]] : duz(v, y + k + '.')).sort((a, b) => a[0] < b[0] ? -1 : 1), tr = duz(METIN.tr);
+  for (const d of ['en', 'de', 'ru', 'zh']) {
+    assert.deepEqual(duz(METIN[d]), tr, d);
+    for (const c of CAGLAR) for (const u of devletler(c.k, veri.bolge, veri.ulke)) { if (d !== 'en') assert.ok(devletCevir(u.en, d), `${d}: ${u.en}`); for (const b of veri.bolge) assert.ok(kaleAdi(b, c.k, d) && (d === 'en' || sehirCevir(b.id, d)), `${d}: ${b.id}`); }
+  }
+  for (const c of CAGLAR) for (const b of veri.bolge) { const e = kaleAdi(b, c.k, 'tr'); if (e !== b.ad) for (const d of ['en', 'de', 'ru', 'zh']) assert.ok(eskiCevir(e, d), `${d}: ${e}`); }
+});
 test('bütün dosyalar geçerli JavaScript', async () => { const { execFileSync } = await import('node:child_process'), { fileURLToPath } = await import('node:url'), k = fileURLToPath(new URL('../www/js/', import.meta.url)); for (const f of fs.readdirSync(k)) execFileSync(process.execPath, ['--input-type=module', '--check'], { input: fs.readFileSync(k + f) }); });
 test('uygulamada reklam ve satın alma (eklentilerin taklidiyle)', async () => {
   const dinle = {}, depo = {}; let son = 'odul', gosterim = 0; const at = a => dinle[a]?.();

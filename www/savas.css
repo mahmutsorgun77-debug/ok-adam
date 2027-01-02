@@ -174,3 +174,10 @@ button,.dugmeA{transition:translate .08s}
 .dokunus::after{border-color:var(--altin);animation-delay:.12s}
 @keyframes halka{from{transform:scale(.15);opacity:1}to{transform:scale(1);opacity:0}}
 @media(prefers-reduced-motion:reduce){.dokunus::before{animation-name:halkaSon}.dokunus::after{display:none}@keyframes halkaSon{from{opacity:.9}to{opacity:0}}}
+
+/* Ana menüde market, ayarlarda dil listesi */
+.oynaS{display:flex;gap:10px}.oynaS .ana{flex:1 1 0;min-width:0;min-height:70px;font-size:min(30px,7.6vw);border-radius:18px;padding-inline:8px}
+#menuMarket{flex:none;min-width:96px;display:grid;justify-items:center;align-content:center;gap:1px;padding:6px 10px;border-radius:18px;background:linear-gradient(#ffe383,var(--altin));color:var(--murekkep);box-shadow:0 4px 0 #a86f08;font-size:16px;line-height:1.1}#menuMarket .ik{width:28px;height:28px}
+@media(max-height:700px){.oynaS .ana{min-height:58px;font-size:min(26px,7.6vw)}}@media(max-height:560px){.oynaS .ana{min-height:48px;font-size:22px}#menuMarket{padding-block:3px;font-size:14px}#menuMarket .ik{width:22px;height:22px}}
+.satirlar select{min-width:170px;min-height:48px;border:2px solid var(--murekkep);border-radius:12px;padding:4px 12px;font:inherit;font-size:18px;font-weight:700;background:#fff;color:var(--murekkep)}.satirlar select:focus-visible{outline:3px solid var(--altin);outline-offset:2px}
+#ordu[hidden],#paraG[hidden]{display:none}
