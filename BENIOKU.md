@@ -36,6 +36,8 @@ Ekran `www/oda.html` ve `www/js/oda.js`, kurallar `sunucu/oda.mjs` (süreler ve 
 
 Projeyi GitHub'a gönderince `.github/workflows/derle.yml` Android APK'sını ve iOS simülatör paketini üretir. Play Store için imzalama ve Google Play geliştirici hesabı, gerçek iPhone ve App Store için Apple geliştirici hesabı gerekir.
 
+**App Store:** Actions sekmesindeki "App Store paketi" işi telefon paketini derler, "TestFlight'a gönder" işaretlenirse imzalayıp yükler. Gereken dört gizli değer `.github/workflows/app-store.yml` dosyasının başında yazar. Derleme numarası her çalıştırmada kendiliğinden artar; sürüm numarası Xcode projesindeki `MARKETING_VERSION` değeridir.
+
 Play Store'a yüklemeden önce iki şart var: yeni uygulamalar Android 16'yı (API 36) hedeflemeli, proje şu an 35'te (`android/variables.gradle`). Kasım 2023'ten sonra açılan kişisel hesaplarda da önce en az 12 kişiyle 14 günlük kapalı test gerekir.
 
 ## Reklam

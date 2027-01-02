@@ -1,0 +1,61 @@
+# iPhone paketini derler, istenirse imzalayıp TestFlight'a gönderir. Actions sekmesinden elle başlatılır.
+# Gereken gizli değerler (Settings > Secrets and variables > Actions):
+#   ASC_ANAHTAR     App Store Connect API anahtarının (.p8) bütün içeriği; rolü Admin olmalı
+#   ASC_ANAHTAR_NO  anahtarın "Key ID" değeri
+#   ASC_YAYINCI     aynı sayfadaki "Issuer ID"
+#   APPLE_TAKIM     Apple geliştirici hesabındaki "Team ID"
+name: App Store paketi
+on:
+  workflow_dispatch:
+    inputs:
+      yukle:
+        description: TestFlight'a gönder (kapalıysa yalnızca derlenir)
+        type: boolean
+        default: false
+permissions:
+  contents: read
+concurrency: { group: app-store, cancel-in-progress: false }
+jobs:
+  paket:
+    runs-on: macos-26-intel # Apple en az Xcode 26 ister
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with: { persist-credentials: false }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - run: npx cap sync ios
+      # İmza burada atılmaz: paket, gönderilirken Apple'ın bulutta tuttuğu dağıtım sertifikasıyla imzalanır
+      - name: Telefon paketini derle
+        working-directory: ios/App
+        run: |
+          set -o pipefail; xcodebuild -version
+          xcodebuild archive -workspace App.xcworkspace -scheme App -configuration Release -destination 'generic/platform=iOS' -archivePath "$RUNNER_TEMP/OkAdam.xcarchive" CODE_SIGNING_ALLOWED=NO CURRENT_PROJECT_VERSION=${{ github.run_number }} > "$RUNNER_TEMP/derleme.log" 2>&1 || { grep -E "error|FAILED" "$RUNNER_TEMP/derleme.log" | head -40; tail -40 "$RUNNER_TEMP/derleme.log"; exit 1; }
+          P="$RUNNER_TEMP/OkAdam.xcarchive/Products/Applications/App.app"
+          for a in CFBundleIdentifier CFBundleDisplayName CFBundleShortVersionString CFBundleVersion MinimumOSVersion DTSDKName GADApplicationIdentifier; do echo "$a: $(/usr/libexec/PlistBuddy -c "Print $a" "$P/Info.plist")"; done
+          lipo -info "$P/App"; du -sh "$P"; test -f "$P/public/js/ana.js"
+      - name: TestFlight'a gönder
+        if: inputs.yukle
+        env:
+          ASC_ANAHTAR: ${{ secrets.ASC_ANAHTAR }}
+          ASC_ANAHTAR_NO: ${{ secrets.ASC_ANAHTAR_NO }}
+          ASC_YAYINCI: ${{ secrets.ASC_YAYINCI }}
+          APPLE_TAKIM: ${{ secrets.APPLE_TAKIM }}
+        run: |
+          for a in ASC_ANAHTAR ASC_ANAHTAR_NO ASC_YAYINCI APPLE_TAKIM; do [ -n "${!a}" ] || { echo "::error::$a gizli değeri eksik"; exit 1; }; done
+          umask 077; K="$RUNNER_TEMP/anahtar.p8"; trap 'rm -f "$K"' EXIT; printf '%s\n' "$ASC_ANAHTAR" > "$K"
+          cat > "$RUNNER_TEMP/gonder.plist" <<P
+          <?xml version="1.0" encoding="UTF-8"?>
+          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+          <plist version="1.0"><dict>
+          <key>method</key><string>app-store-connect</string>
+          <key>destination</key><string>upload</string>
+          <key>signingStyle</key><string>automatic</string>
+          <key>teamID</key><string>$APPLE_TAKIM</string>
+          <key>manageAppVersionAndBuildNumber</key><false/>
+          <key>uploadSymbols</key><true/>
+          </dict></plist>
+          P
+          plutil -lint "$RUNNER_TEMP/gonder.plist"
+          xcodebuild -exportArchive -archivePath "$RUNNER_TEMP/OkAdam.xcarchive" -exportOptionsPlist "$RUNNER_TEMP/gonder.plist" -exportPath "$RUNNER_TEMP/cikti" -allowProvisioningUpdates -authenticationKeyPath "$K" -authenticationKeyID "$ASC_ANAHTAR_NO" -authenticationKeyIssuerID "$ASC_YAYINCI"
